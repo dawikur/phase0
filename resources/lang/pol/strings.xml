@@ -211,6 +211,8 @@
 	<string id="SETTING_SHADE">Cień</string>
 	<string id="SETTING_SILVER">Srebrny</string>
 	<string id="SETTING_SIZE">Rozmiar</string>
+	<string id="SETTING_LARGE">Duży</string>
+	<string id="SETTING_NORMAL">Normalny</string>
 	<string id="SETTING_SMALL">Mały</string>
 	<string id="SETTING_SOLAR_INTENSITY">Natężenie słoneczne</string>
 	<string id="SETTING_STATUS">Status</string>

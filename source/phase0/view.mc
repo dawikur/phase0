@@ -280,8 +280,10 @@ module Phase0 {
 		}
 
 		function onLayout(_dc as Graphics.Dc) as Void {
+			var clock = self.clock_ as Widgets.Clock;
 			var layout = new Layout(
 				_dc,
+				clock.requested_size,
 				!self.top_outer_.isEmpty(),
 				0 < self.top_middle_.size(),
 				!self.top_inner_.isEmpty(),
@@ -313,7 +315,12 @@ module Phase0 {
 
 			// -- clock --
 
-			self.LayoutWidget_(_dc, self.clock_, layout.clock);
+			clock.setFont(
+				_dc,
+				layout.clock_font as WatchUi.FontResource,
+				layout.clock_size
+			);
+			self.LayoutWidget_(_dc, clock, layout.clock);
 
 			// -- right --
 
@@ -691,7 +698,7 @@ module Phase0 {
 					Resources.getDayOfWeek(1),
 					Resources.getMonth(1),
 				]),
-				Render.SIZE_REGULAR
+				Render.SIZE_NORMAL
 			);
 
 			self.bottom_inner_date_.pos_x = _box.pos_x;
@@ -701,7 +708,7 @@ module Phase0 {
 			var seconds_size_x = Render.TextWidth(
 				_dc,
 				"00",
-				Render.SIZE_REGULAR
+				Render.SIZE_NORMAL
 			);
 			self.seconds_.pos_x = _box.end_x - seconds_size_x;
 			self.seconds_.pos_y = _box.pos_y;
@@ -821,10 +828,15 @@ module Phase0 {
 
 			try {
 				if (Graphics has :createBufferedBitmap) {
-					return (
-						Graphics.createBufferedBitmap(options).get() as
-						Graphics.BufferedBitmap
-					);
+					var reference = Graphics.createBufferedBitmap(options);
+					if (reference has :get) {
+						return (
+							// Older targets reject a direct reference
+							// to ResourceReference.get.
+							reference.method(:get).invoke() as
+							Graphics.BufferedBitmap?
+						);
+					}
 				}
 				if (Graphics has :BufferedBitmap) {
 					return new Graphics.BufferedBitmap(options);
@@ -898,7 +910,7 @@ module Phase0 {
 					_widgets,
 					_box,
 					_box.size_x,
-					Render.SIZE_REGULAR
+					Render.SIZE_NORMAL
 				) or
 				self.TryFitWidgets_(
 					_dc,

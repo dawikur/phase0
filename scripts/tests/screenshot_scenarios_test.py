@@ -3,7 +3,7 @@
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from data.devices import DEVICES
+from data.devices import DEVICES, ScreenType
 from data.screenshots import (
     _DATA_ALL,
     _DATA_WITH_ICON,
@@ -12,7 +12,7 @@ from data.screenshots import (
     SCENARIOS,
 )
 from data.settings.colors import Colors
-from data.settings.data import Options
+from data.settings.data import Options, Sizes
 from scripts.utils.manifest import supported_connect_iq_ids
 from scripts.utils.resources_jungle import memory_class_for_limit
 from scripts.utils.store_screenshots import validate_scenarios
@@ -51,6 +51,26 @@ def test_screenshot_scenario_metadata_and_display_preferences() -> None:
         for scenario in SCENARIOS
         for suffix in ("", "-aod")
     )
+
+
+def test_screenshot_scenarios_cover_distinct_display_resolutions() -> None:
+    devices = {device.connect_iq_id: device for device in DEVICES}
+    displays = [devices[scenario.device] for scenario in SCENARIOS]
+
+    assert len({device.resolution for device in displays}) == len(displays)
+
+
+def test_screenshot_scenarios_cover_clock_sizes_by_display_type() -> None:
+    devices = {device.connect_iq_id: device for device in DEVICES}
+    sizes = {
+        (devices[scenario.device].screen_type, Sizes(scenario.properties["ClockSize"]))
+        for scenario in SCENARIOS
+    }
+    assert {
+        (screen_type, size)
+        for screen_type in (ScreenType.MIP64, ScreenType.AMOLED)
+        for size in (Sizes.SMALL, Sizes.NORMAL, Sizes.LARGE)
+    } <= sizes
 
 
 def test_screenshot_overrides_match_device_settings_options() -> None:
@@ -129,6 +149,7 @@ def test_minimal_flexible_and_aod_scenario_widgets() -> None:
     assert flexible.properties["BottomMiddleWidth1"] == 5
     assert flexible.properties["GlobalBackground"] == flexible.properties["ClockShade"]
     assert flexible.properties["GlobalBackground"] == Colors.GREEN.value
+    assert flexible.properties["ClockForeground"] == Colors.WHITE.value
     assert flexible.properties["GlobalForeground"] == Colors.BLACK.value
     assert flexible.properties["GlobalAccent"] == Colors.BLACK.value
     assert flexible.properties["GlobalShade"] == Colors.CHARCOAL.value

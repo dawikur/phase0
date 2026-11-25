@@ -144,7 +144,6 @@ module Resources {
 	}
 
 	const DAYS_OF_WEEK as Lang.Array<Lang.ResourceId> = [
-		new Lang.ResourceId(), // 1-based
 		Rez.Strings.DAY_OF_WEEK_01_SUN,
 		Rez.Strings.DAY_OF_WEEK_02_MON,
 		Rez.Strings.DAY_OF_WEEK_03_TUE,
@@ -155,11 +154,10 @@ module Resources {
 	];
 
 	function getDayOfWeek(_id as Lang.Number) as Lang.String {
-		return getBounded_(DAYS_OF_WEEK, _id, 1);
+		return getBounded_(DAYS_OF_WEEK, _id - 1, 0);
 	}
 
 	const MONTHS as Lang.Array<Lang.ResourceId> = [
-		new Lang.ResourceId(), // 1-based
 		Rez.Strings.MONTH_01_JAN,
 		Rez.Strings.MONTH_02_FEB,
 		Rez.Strings.MONTH_03_MAR,
@@ -175,6 +173,6 @@ module Resources {
 	];
 
 	function getMonth(_id as Lang.Number) as Lang.String {
-		return getBounded_(MONTHS, _id, 1);
+		return getBounded_(MONTHS, _id - 1, 0);
 	}
 } // module Resources

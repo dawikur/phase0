@@ -67,7 +67,7 @@ module Widgets {
 					condition,
 					temp,
 					CONDITION_FULL,
-					Render.SIZE_REGULAR
+					Render.SIZE_NORMAL
 				) or
 				self.tryApplyWeatherCandidate_(
 					_dc,
@@ -81,7 +81,7 @@ module Widgets {
 					condition,
 					temp,
 					CONDITION_SHORT,
-					Render.SIZE_REGULAR
+					Render.SIZE_NORMAL
 				) or
 				self.tryApplyWeatherCandidate_(
 					_dc,

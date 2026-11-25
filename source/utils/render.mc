@@ -8,10 +8,10 @@ import Toybox.WatchUi;
 module Render {
 	// Font
 
-	const FONT_REGULAR =
-		Application.loadResource(Rez.Fonts.DOT_REGULAR) as WatchUi.FontResource;
-	const FONT_REGULAR_THIN =
-		Application.loadResource(Rez.Fonts.DOT_REGULAR_THIN) as
+	const FONT_NORMAL =
+		Application.loadResource(Rez.Fonts.DOT_NORMAL) as WatchUi.FontResource;
+	const FONT_NORMAL_THIN =
+		Application.loadResource(Rez.Fonts.DOT_NORMAL_THIN) as
 		WatchUi.FontResource;
 	const FONT_SMALL =
 		Application.loadResource(Rez.Fonts.DOT_SMALL) as WatchUi.FontResource;
@@ -31,7 +31,7 @@ module Render {
 	const SHADOW_OFFSET as Lang.Number = 1;
 
 	const SIZE_SMALL as Lang.Boolean = true;
-	const SIZE_REGULAR as Lang.Boolean = false;
+	const SIZE_NORMAL as Lang.Boolean = false;
 
 	const SHOW_LABEL as Lang.Boolean = true;
 	const HIDE_LABEL as Lang.Boolean = false;
@@ -81,11 +81,11 @@ module Render {
 	var background as Lang.Number = 0;
 
 	function fontFg_(_is_small as Lang.Boolean) as WatchUi.FontResource {
-		return _is_small ? FONT_SMALL : FONT_REGULAR;
+		return _is_small ? FONT_SMALL : FONT_NORMAL;
 	}
 
 	function fontBg_(_is_small as Lang.Boolean) as WatchUi.FontResource {
-		return _is_small ? FONT_SMALL : FONT_REGULAR_THIN;
+		return _is_small ? FONT_SMALL : FONT_NORMAL_THIN;
 	}
 
 	function clear(_dc as Graphics.Dc, _background as Lang.Number) as Void {

@@ -487,6 +487,7 @@ $(SITE_EXPORT_STAMP): $(VENV_STAMP) $(SITE_COPY_STAMP) $(SITE_ICON) $(SITE_SETTI
 
 site: $(SITE_EXPORT_STAMP) # build publishable site
 	$(Q)echo " [ $(call LOG_TAG,site) ]"
+	echo "file://$(PWD)/$(SITE_OUTPUT_DIR)index.html"
 .PHONY: s site
 
 site_update: # fetch the latest site UI and rebuild the site

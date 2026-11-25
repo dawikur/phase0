@@ -128,6 +128,8 @@ def test_site_settings_resolves_labels_and_options() -> None:
     assert size["options"][0] == {"value": "1345308750", "label": "Auto"}
     assert [option["label"] for option in size["options"]] == [
         "Auto",
+        "Large",
+        "Normal",
         "Small",
     ]
 

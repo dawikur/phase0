@@ -19,4 +19,6 @@ class StableOptions(IntEnum):
         value = stable_id(name)
         if value in last_values:
             raise ValueError(f"Option ID collision for {name}: {value}")
+        if value in range(1, 11):
+            raise ValueError(f"Option ID hard collision for {name}: {value}")
         return value

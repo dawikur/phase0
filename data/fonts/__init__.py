@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Dawid Kurek <hello@dawikur.dev>
 
-from .digits import TYPEFACE as TYPEFACE_DIGITS
+from .digits import TYPEFACE_LARGE as TYPEFACE_DIGITS_LARGE
+from .digits import TYPEFACE_NORMAL as TYPEFACE_DIGITS_NORMAL
 from .digits import TYPEFACE_SMALL as TYPEFACE_DIGITS_SMALL
 from .dot import TYPEFACE as TYPEFACE_DOT
 from .icons import EXTRA_NAMES, ICON
@@ -33,7 +34,8 @@ __all__ = [
     "STYLE_4_BOLD",
     "STYLE_4_THIN",
     "Style",
-    "TYPEFACE_DIGITS",
+    "TYPEFACE_DIGITS_LARGE",
+    "TYPEFACE_DIGITS_NORMAL",
     "TYPEFACE_DIGITS_SMALL",
     "TYPEFACE_DOT",
     "TYPEFACE_ICONS",

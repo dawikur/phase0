@@ -127,7 +127,7 @@ module Widgets {
 				if (
 					self.tryApplyCandidate_(
 						_dc,
-						Render.SIZE_REGULAR,
+						Render.SIZE_NORMAL,
 						show_label,
 						show_icon,
 						show_gauge,
@@ -161,7 +161,7 @@ module Widgets {
 			if (
 				self.tryApplyCandidate_(
 					_dc,
-					Render.SIZE_REGULAR,
+					Render.SIZE_NORMAL,
 					show_label,
 					show_icon,
 					show_gauge,

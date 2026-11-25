@@ -213,6 +213,8 @@
 	<string id="SETTING_SHADE">Shade</string>
 	<string id="SETTING_SILVER">Silver</string>
 	<string id="SETTING_SIZE">Size</string>
+	<string id="SETTING_LARGE">Large</string>
+	<string id="SETTING_NORMAL">Normal</string>
 	<string id="SETTING_SMALL">Small</string>
 	<string id="SETTING_SOLAR_INTENSITY">Solar Intensity</string>
 	<string id="SETTING_STATUS">Status</string>

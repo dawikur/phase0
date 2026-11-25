@@ -66,7 +66,7 @@ def test_generation_recomputes_cycle_from_actual_amoled_fonts(tmp_path: Path) ->
     # An incompatible replacement atlas must stop generation, without
     # overwriting a previously validated set of offsets.
 
-    atlas_path = folders.resources("fonts/amoled/generated", "digits_regular.png")
+    atlas_path = folders.resources("fonts/amoled/generated", "digits_large.png")
     with Image.open(atlas_path) as atlas:
         Image.new("1", atlas.size, 1).save(atlas_path)
     with pytest.raises(ValueError, match="No burn-in cycle"):

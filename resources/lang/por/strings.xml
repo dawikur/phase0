@@ -211,6 +211,8 @@
 	<string id="SETTING_SHADE">Sombra</string>
 	<string id="SETTING_SILVER">Prata</string>
 	<string id="SETTING_SIZE">Tamanho</string>
+	<string id="SETTING_LARGE">Grande</string>
+	<string id="SETTING_NORMAL">Normal</string>
 	<string id="SETTING_SMALL">Pequeno</string>
 	<string id="SETTING_SOLAR_INTENSITY">Intensidade Solar</string>
 	<string id="SETTING_STATUS">Status</string>

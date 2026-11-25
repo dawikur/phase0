@@ -130,30 +130,30 @@ def test_auto_options_share_stable_ids_and_preserve_other_option_ids() -> None:
     assert [
         width.value for width in MetricWidths if width.name.startswith("WIDTH_")
     ] == list(range(1, 11))
-    assert [
-        (option.name, option.value)
-        for option in SettingOptions
-        if option.name != "AUTO"
-    ] == [
-        ("NONE", 1225125243),
-        ("GLOBAL", 1492995077),
-        ("ALARM", 1137411181),
-        ("BATTERY_DAYS_REMAINING", 2133686479),
-        ("BATTERY_ICON", 1505374502),
-        ("BATTERY_PERCENTAGE", 1198069765),
-        ("BLUETOOTH_CONNECTED", 1174323477),
-        ("BLUETOOTH_DISCONNECTED", 1258132274),
-        ("DAWN_AND_DUSK", 1955290810),
-        ("DAWN_AND_DUSK_MOON", 1607138032),
-        ("DAWN_AND_DUSK_SUN", 1368050790),
-        ("DAWN_OR_DUSK", 1496803785),
-        ("DAWN_OR_DUSK_MOON", 1537828135),
-        ("DAWN_OR_DUSK_SUN", 1764953824),
-        ("GAUGE", 1554042010),
-        ("ICON", 1392624751),
-        ("NOTIFICATIONS", 1179431478),
-        ("SMALL", 1108420771),
-    ]
+    assert {
+        option.name: option.value for option in SettingOptions if option.name != "AUTO"
+    } == {
+        "NONE": 1225125243,
+        "GLOBAL": 1492995077,
+        "ALARM": 1137411181,
+        "BATTERY_DAYS_REMAINING": 2133686479,
+        "BATTERY_ICON": 1505374502,
+        "BATTERY_PERCENTAGE": 1198069765,
+        "BLUETOOTH_CONNECTED": 1174323477,
+        "BLUETOOTH_DISCONNECTED": 1258132274,
+        "DAWN_AND_DUSK": 1955290810,
+        "DAWN_AND_DUSK_MOON": 1607138032,
+        "DAWN_AND_DUSK_SUN": 1368050790,
+        "DAWN_OR_DUSK": 1496803785,
+        "DAWN_OR_DUSK_MOON": 1537828135,
+        "DAWN_OR_DUSK_SUN": 1764953824,
+        "GAUGE": 1554042010,
+        "ICON": 1392624751,
+        "NOTIFICATIONS": 1179431478,
+        "LARGE": 1849682702,
+        "NORMAL": 1367191394,
+        "SMALL": 1108420771,
+    }
 
 
 def test_relative_humidity_is_available_for_icons_and_gauges() -> None:

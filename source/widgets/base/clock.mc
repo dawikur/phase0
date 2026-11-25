@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Dawid Kurek <hello@dawikur.dev>
 
+import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
-import Toybox.System;
 import Toybox.WatchUi;
 
 module Widgets {
@@ -17,22 +17,15 @@ module Widgets {
 		hidden var digit_width_ as Lang.Number = -1;
 		hidden var colon_width_ as Lang.Number = -1;
 
-		hidden var font_fg_ as WatchUi.FontResource;
-		hidden var font_shade_ as WatchUi.FontResource;
+		hidden var font_fg_ as WatchUi.FontResource? = null;
+		hidden var font_shade_ as WatchUi.FontResource? = null;
 
 		hidden var foreground_ as Lang.Number;
 		hidden var shade_ as Lang.Number;
-		hidden var size_ as Lang.Number;
+		var requested_size as Lang.Number;
 
 		function initialize(_properties as Properties.Clock) {
 			Base.initialize(null, Data.RefreshRate.MIN);
-
-			self.font_fg_ =
-				Application.loadResource(Rez.Fonts.DIGITS_REGULAR) as
-				WatchUi.FontResource;
-			self.font_shade_ =
-				Application.loadResource(Rez.Fonts.DIGITS_REGULAR_THIN) as
-				WatchUi.FontResource;
 
 			self.foreground_ =
 				_properties.foreground == Properties.GLOBAL
@@ -42,7 +35,7 @@ module Widgets {
 				_properties.shade == Properties.GLOBAL
 					? Render.shade
 					: _properties.shade;
-			self.size_ = _properties.size;
+			self.requested_size = _properties.size;
 		}
 
 		function refresh(_dc as Graphics.Dc) as Void {
@@ -54,55 +47,28 @@ module Widgets {
 			]);
 		}
 
-		function resize(
+		function setFont(
 			_dc as Graphics.Dc,
-			_size_x as Lang.Number,
-			_size_y as Lang.Number
+			_font as WatchUi.FontResource,
+			_size as Lang.Number
 		) as Void {
-			Base.resize(_dc, _size_x, _size_y);
+			self.font_fg_ = _font;
+			var shade_id = Rez.Fonts.DIGITS_SMALL_THIN;
+			if (_size == Properties.LARGE) {
+				shade_id = Rez.Fonts.DIGITS_LARGE_THIN;
+			} else if (_size == Properties.NORMAL) {
+				shade_id = Rez.Fonts.DIGITS_NORMAL_THIN;
+			}
+			self.font_shade_ =
+				Application.loadResource(shade_id) as WatchUi.FontResource;
+
 			self.rendered_hour_ = -1;
 			self.rendered_min_ = -1;
 			self.is_dirty_ = true;
-			if (self.size_ != Properties.SMALL) {
-				self.font_fg_ =
-					Application.loadResource(Rez.Fonts.DIGITS_REGULAR) as
-					WatchUi.FontResource;
-				self.font_shade_ =
-					Application.loadResource(Rez.Fonts.DIGITS_REGULAR_THIN) as
-					WatchUi.FontResource;
-
-				if (
-					Fits(
-						Render.ClockWidth(_dc, "00:00", self.font_fg_),
-						Render.ClockHeight(_dc, self.font_fg_),
-						_size_x,
-						_size_y
-					)
-				) {
-					self.digit_width_ =
-						Render.ClockWidth(_dc, "0", self.font_fg_) -
-						Render.SHADOW_OFFSET;
-					self.colon_width_ =
-						Render.ClockWidth(_dc, ":", self.font_fg_) -
-						Render.SHADOW_OFFSET;
-
-					return;
-				}
-			}
-
-			self.font_fg_ =
-				Application.loadResource(Rez.Fonts.DIGITS_SMALL) as
-				WatchUi.FontResource;
-			self.font_shade_ =
-				Application.loadResource(Rez.Fonts.DIGITS_SMALL_THIN) as
-				WatchUi.FontResource;
-
 			self.digit_width_ =
-				Render.ClockWidth(_dc, "0", self.font_fg_) -
-				Render.SHADOW_OFFSET;
+				Render.ClockWidth(_dc, "0", _font) - Render.SHADOW_OFFSET;
 			self.colon_width_ =
-				Render.ClockWidth(_dc, ":", self.font_fg_) -
-				Render.SHADOW_OFFSET;
+				Render.ClockWidth(_dc, ":", _font) - Render.SHADOW_OFFSET;
 		}
 
 		function render(_dc as Graphics.Dc) as Void {
@@ -208,8 +174,8 @@ module Widgets {
 				self.shade_,
 				_pos_x,
 				self.centerY(),
-				self.font_fg_,
-				self.font_shade_,
+				self.font_fg_ as WatchUi.FontResource,
+				self.font_shade_ as WatchUi.FontResource,
 				_time,
 				_shade
 			);

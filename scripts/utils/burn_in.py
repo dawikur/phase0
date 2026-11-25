@@ -69,7 +69,13 @@ def minimal_masks(
     folder: Path, shadow: int, icons_folder: Path | None = None
 ) -> list[Mask]:
     masks: set[Mask] = set()
-    for name in ("digits_regular", "digits_small", "icons", "dot_small"):
+    for name in (
+        "digits_large",
+        "digits_normal",
+        "digits_small",
+        "icons",
+        "dot_small",
+    ):
         font = BitmapFont.read(
             icons_folder if name == "icons" and icons_folder else folder, name
         )

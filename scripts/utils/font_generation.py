@@ -16,14 +16,14 @@ from scripts.utils.xml_document import XmlDocument
 
 FONT_STYLES = {
     "mip": {
-        "regular": fonts.STYLE_3,
-        "regular_thin": fonts.STYLE_3_THIN,
+        "normal": fonts.STYLE_3,
+        "normal_thin": fonts.STYLE_3_THIN,
         "small": fonts.STYLE_2,
         "tiny": fonts.STYLE_1,
     },
     "amoled": {
-        "regular": fonts.STYLE_4,
-        "regular_thin": fonts.STYLE_4_THIN,
+        "normal": fonts.STYLE_4,
+        "normal_thin": fonts.STYLE_4_THIN,
         "small": fonts.STYLE_3,
         "tiny": fonts.STYLE_2_BOLD,
     },
@@ -357,26 +357,38 @@ def _generate_font_profile(  # pylint: disable=too-many-locals
 
         for digits_meta_data in [
             (
-                fonts.TYPEFACE_DIGITS,
-                "regular",
-                "digits_regular",
+                fonts.TYPEFACE_DIGITS_LARGE,
+                "normal",
+                "digits_large",
                 ":0123456789",
             ),
             (
-                fonts.TYPEFACE_DIGITS,
-                "regular_thin",
-                "digits_regular_thin",
+                fonts.TYPEFACE_DIGITS_LARGE,
+                "normal_thin",
+                "digits_large_thin",
+                ":8",
+            ),
+            (
+                fonts.TYPEFACE_DIGITS_NORMAL,
+                "normal",
+                "digits_normal",
+                ":0123456789",
+            ),
+            (
+                fonts.TYPEFACE_DIGITS_NORMAL,
+                "normal_thin",
+                "digits_normal_thin",
                 ":8",
             ),
             (
                 fonts.TYPEFACE_DIGITS_SMALL,
-                "regular",
+                "normal",
                 "digits_small",
                 ":0123456789",
             ),
             (
                 fonts.TYPEFACE_DIGITS_SMALL,
-                "regular_thin",
+                "normal_thin",
                 "digits_small_thin",
                 ":8",
             ),
@@ -388,8 +400,8 @@ def _generate_font_profile(  # pylint: disable=too-many-locals
         # Dots
 
         for dot_meta_data in [
-            (fonts.TYPEFACE_DOT, "regular", "dot_regular"),
-            (fonts.TYPEFACE_DOT, "regular_thin", "dot_regular_thin"),
+            (fonts.TYPEFACE_DOT, "normal", "dot_normal"),
+            (fonts.TYPEFACE_DOT, "normal_thin", "dot_normal_thin"),
             (fonts.TYPEFACE_DOT, "small", "dot_small"),
             (fonts.TYPEFACE_DOT, "tiny", "dot_tiny"),
         ]:
@@ -442,7 +454,7 @@ def _generate_font_profile(  # pylint: disable=too-many-locals
         fonts_mc.line()
         fonts_mc.line("// Styles")
         fonts_mc.line()
-        for role in ("regular", "small", "tiny"):
+        for role in ("normal", "small", "tiny"):
             for spacing_profile, styles in FONT_STYLES.items():
                 fonts_mc.line(f"(:display_{spacing_profile})")
                 fonts_mc.line(f"const SPACING_{role.upper()} = {styles[role].size};")

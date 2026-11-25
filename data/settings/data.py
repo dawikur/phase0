@@ -30,6 +30,8 @@ class Options(StableOptions):
     DAWN_OR_DUSK_SUN = auto()
     GAUGE = auto()
     ICON = auto()
+    LARGE = auto()
+    NORMAL = auto()
     NOTIFICATIONS = auto()
     SMALL = auto()
 
@@ -50,6 +52,8 @@ EXTRA_WIDGETS = [
 
 class Sizes(IntEnum):
     AUTO = Options.AUTO.value
+    LARGE = Options.LARGE.value
+    NORMAL = Options.NORMAL.value
     SMALL = Options.SMALL.value
 
 

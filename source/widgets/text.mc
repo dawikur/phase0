@@ -44,7 +44,7 @@ module Widgets {
 				) or
 				self.tryApplyCandidate_(
 					_dc,
-					Render.SIZE_REGULAR,
+					Render.SIZE_NORMAL,
 					Render.HIDE_LABEL,
 					_size_x,
 					_size_y

@@ -211,6 +211,8 @@
 	<string id="SETTING_SHADE">Ombreggiatura</string>
 	<string id="SETTING_SILVER">Argento</string>
 	<string id="SETTING_SIZE">Dimensione</string>
+	<string id="SETTING_LARGE">Grande</string>
+	<string id="SETTING_NORMAL">Normale</string>
 	<string id="SETTING_SMALL">Piccolo</string>
 	<string id="SETTING_SOLAR_INTENSITY">Intensità solare</string>
 	<string id="SETTING_STATUS">Stato</string>

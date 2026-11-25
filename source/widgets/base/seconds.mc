@@ -32,7 +32,7 @@ module Widgets {
 			self.rendered_second_ = -1;
 			self.is_minimal_ = false;
 			self.is_dirty_ = true;
-			self.is_small = Render.SIZE_REGULAR;
+			self.is_small = Render.SIZE_NORMAL;
 			if (
 				!Fits(
 					Render.TextWidth(_dc, "00", self.is_small),

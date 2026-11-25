@@ -29,7 +29,7 @@ def test_generated_font_can_render_filtered_glyphs_and_spaces(tmp_path: Path) ->
         ],
     )
     _, atlas, fnt, _ = parse_typeface_and_style(
-        typeface, Style("Regular", size=2, weight=1), required_glyphs="B "
+        typeface, Style("Normal", size=2, weight=1), required_glyphs="B "
     )
     atlas.save(tmp_path / "sample.png")
     (tmp_path / "sample.fnt").write_text(fnt)
@@ -48,7 +48,7 @@ def test_generated_font_can_render_filtered_glyphs_and_spaces(tmp_path: Path) ->
 
 
 def test_parse_typeface_and_style_requires_name_for_multiple_typefaces() -> None:
-    style = Style("Regular", size=1, weight=1)
+    style = Style("Normal", size=1, weight=1)
     typeface = Typeface("Sample", [SourceGlyph("A", ["1"])])
     with pytest.raises(AssertionError, match="Name is required"):
         parse_typeface_and_style([typeface, typeface], [style, style])
@@ -150,17 +150,31 @@ def test_generated_profiles_preserve_ids_glyphs_and_mip_bitmaps(tmp_path: Path) 
     assert not (legacy / "icons.png").exists()
     cases = [
         (
-            fonts.TYPEFACE_DIGITS,
+            fonts.TYPEFACE_DIGITS_LARGE,
             fonts.STYLE_3,
             fonts.STYLE_4,
-            "digits_regular",
+            "digits_large",
             ":0123456789",
         ),
         (
-            fonts.TYPEFACE_DIGITS,
+            fonts.TYPEFACE_DIGITS_LARGE,
             fonts.STYLE_3_THIN,
             fonts.STYLE_4_THIN,
-            "digits_regular_thin",
+            "digits_large_thin",
+            ":8",
+        ),
+        (
+            fonts.TYPEFACE_DIGITS_NORMAL,
+            fonts.STYLE_3,
+            fonts.STYLE_4,
+            "digits_normal",
+            ":0123456789",
+        ),
+        (
+            fonts.TYPEFACE_DIGITS_NORMAL,
+            fonts.STYLE_3_THIN,
+            fonts.STYLE_4_THIN,
+            "digits_normal_thin",
             ":8",
         ),
         (
@@ -181,14 +195,14 @@ def test_generated_profiles_preserve_ids_glyphs_and_mip_bitmaps(tmp_path: Path) 
             fonts.TYPEFACE_DOT,
             fonts.STYLE_3,
             fonts.STYLE_4,
-            "dot_regular",
+            "dot_normal",
             "012AB ",
         ),
         (
             fonts.TYPEFACE_DOT,
             fonts.STYLE_3_THIN,
             fonts.STYLE_4_THIN,
-            "dot_regular_thin",
+            "dot_normal_thin",
             "012AB ",
         ),
         (

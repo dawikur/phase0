@@ -35,6 +35,15 @@ def test_option_collisions_are_rejected() -> None:
             StableOptions("Collision", ["FIRST", "SECOND"])
 
 
+@pytest.mark.parametrize("value", [1, 10])
+def test_option_ids_cannot_use_reserved_metric_widths(value: int) -> None:
+    with patch("data.settings.options.stable_id", return_value=value):
+        with pytest.raises(
+            ValueError, match=f"Option ID hard collision for WIDTH: {value}"
+        ):
+            StableOptions("Collision", ["WIDTH"])
+
+
 def test_widget_ids_do_not_depend_on_data_count() -> None:
     data = Source(Path("source/data"))
     widgets = Widgets(data)

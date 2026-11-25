@@ -13,7 +13,7 @@ from typing import Any, cast
 
 from data.settings import Source, Widgets
 from data.settings.colors import Colors
-from data.settings.data import Options
+from data.settings.data import Options, Sizes
 from scripts.utils.store_screenshots import Scenario
 
 _DATA = Source(Path(__file__).resolve().parent.parent / "source" / "data")
@@ -26,7 +26,7 @@ SCENARIOS = (
     Scenario(
         name="data-rich",
         device="fr955",
-        properties={},
+        properties={"ClockSize": Sizes.NORMAL.value},
         title="Information at a glance",
         description="See weather, activity metrics, gauges and device status around the clock.",
         alt=(
@@ -40,6 +40,7 @@ SCENARIOS = (
         name="small-screen",
         device="fr255s",
         properties={
+            "ClockSize": Sizes.SMALL.value,
             "GlobalAccent": Colors.LIGHT_AZURE.value,
             "GlobalBackground": Colors.BLACK.value,
             "ClockForeground": Colors.LIGHT_AZURE.value,
@@ -64,6 +65,7 @@ SCENARIOS = (
         name="selected-metrics",
         device="fr265s",
         properties={
+            "ClockSize": Sizes.SMALL.value,
             "GlobalAccent": Colors.LIGHT_PINK.value,
             "GlobalForeground": Colors.LIGHT_CYAN.value,
             "GlobalBackground": Colors.BLACK.value,
@@ -101,8 +103,9 @@ SCENARIOS = (
     ),
     Scenario(
         name="essentials",
-        device="fenix7x",
+        device="venu3s",
         properties={
+            "ClockSize": Sizes.NORMAL.value,
             "GlobalAccent": Colors.LIGHT_YELLOW.value,
             "GlobalForeground": Colors.LIGHT_CYAN.value,
             "GlobalBackground": Colors.BLUE.value,
@@ -141,6 +144,7 @@ SCENARIOS = (
         name="custom-colors",
         device="fenix7x",
         properties={
+            "ClockSize": Sizes.LARGE.value,
             "GlobalAccent": Colors.MAGENTA.value,
             "GlobalForeground": Colors.BLACK.value,
             "GlobalShade": Colors.MAGENTA.value,
@@ -172,13 +176,14 @@ SCENARIOS = (
     ),
     Scenario(
         name="flexible-layout",
-        device="fenix7x",
+        device="fenix843mm",
         properties={
+            "ClockSize": Sizes.AUTO.value,
             "GlobalAccent": Colors.BLACK.value,
             "GlobalForeground": Colors.BLACK.value,
             "GlobalShade": Colors.CHARCOAL.value,
             "GlobalBackground": Colors.GREEN.value,
-            "ClockForeground": Colors.BLACK.value,
+            "ClockForeground": Colors.WHITE.value,
             "ClockShade": Colors.GREEN.value,
             "GaugesAccent0": Colors.BLACK.value,
             "GaugesAccent1": Colors.BLACK.value,
@@ -197,7 +202,7 @@ SCENARIOS = (
             "sunset times."
         ),
         alt=(
-            "phase0 with dark digits on green, sunrise and sunset times above the clock, "
+            "phase0 with white digits on green, sunrise and sunset times above the clock, "
             "and heart rate and steps below"
         ),
         time_display="12h",
@@ -205,8 +210,9 @@ SCENARIOS = (
     ),
     Scenario(
         name="aod-ready",
-        device="fr265s",
+        device="fenix847mm",
         properties={
+            "ClockSize": Sizes.LARGE.value,
             "GlobalAccent": Colors.INDIGO.value,
             "GlobalForeground": Colors.BLACK.value,
             "GlobalShade": Colors.CHARCOAL.value,
@@ -227,9 +233,15 @@ SCENARIOS = (
             "BottomMiddleData1": _DATA_ALL.CALORIES.value,
             "BottomOuterData": _WIDGETS.NONE.value,
         },
-        title="AoD ready",
-        description="Keep the time visible with a minimal always-on display on AMOLED.",
-        alt="phase0 on AMOLED with a gray normal layout and a minimal always-on display",
+        title="Large clock, at a glance",
+        description=(
+            "See the time in large digits, with battery, weather and activity data "
+            "around the clock."
+        ),
+        alt=(
+            "phase0 with large dark digits on a gray screen, battery and weather above, "
+            "status icons and three gauges beside the clock, and activity metrics below"
+        ),
         time_display="24h",
         units_display="statute",
     ),
