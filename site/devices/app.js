@@ -3,7 +3,7 @@ const tableBody = document.getElementById("devicesTableBody");
 const summary = document.getElementById("devicesSummary");
 const sortButtons = Array.from(document.querySelectorAll("[data-sort-column]"));
 const filters = Array.from(document.querySelectorAll("[data-filter-column]"));
-const scopeButtons = Array.from(document.querySelectorAll("[data-device-scope]"));
+const supportFilter = document.querySelector("[data-support-filter]");
 const columnLabels = {
 	connectIqId: "Connect IQ ID",
 	productId: "Device",
@@ -12,10 +12,10 @@ const columnLabels = {
 	screenType: "Screen",
 	watchFaceMemory: "Watch face memory",
 	apiVersion: "API version",
+	supported: "Supported",
 };
 let sortColumn = "productId";
 let sortDirection = "ascending";
-let deviceScope = "supported";
 
 function compareText(first, second) {
 	return String(first).localeCompare(String(second));
@@ -35,6 +35,8 @@ function compareDevices(first, second) {
 		result = compareMemory(first.memory.watchFace, second.memory.watchFace);
 	} else if (sortColumn === "apiVersion") {
 		result = Number(first.apiVersion) - Number(second.apiVersion);
+	} else if (sortColumn === "supported") {
+		result = Number(first.supported) - Number(second.supported);
 	} else if (sortColumn === "connectIqId") {
 		result = compareText(first.connectIqId, second.connectIqId);
 	} else {
@@ -54,6 +56,24 @@ function formatMemory(value) {
 	return value < 0 ? "Unknown" : `${value.toLocaleString("en-US")} B`;
 }
 
+function supportCell(device) {
+	const element = document.createElement("td");
+	element.className = "device-support";
+	const checkbox = document.createElement("input");
+	checkbox.type = "checkbox";
+	checkbox.checked = device.supported;
+	checkbox.disabled = true;
+	const label = `Supported by phase0: ${device.productId}`;
+	if (device.unsupportedReason) {
+		element.title = device.unsupportedReason;
+		checkbox.setAttribute("aria-label", `${label}. ${device.unsupportedReason}`);
+	} else {
+		checkbox.setAttribute("aria-label", label);
+	}
+	element.append(checkbox);
+	return element;
+}
+
 function populateFilters() {
 	["resolution", "screenShape", "screenType"].forEach((column) => {
 		const filter = filters.find((element) => element.dataset.filterColumn === column);
@@ -70,7 +90,6 @@ function populateFilters() {
 }
 
 function matchesFilters(device) {
-	if (deviceScope === "supported" && !device.supported) return false;
 	return filters.every((filter) => {
 		const value = filter.value.trim().toLowerCase();
 		if (!value) return true;
@@ -86,7 +105,8 @@ function matchesFilters(device) {
 }
 
 function render() {
-	const scopedDevices = devices.filter((device) => deviceScope === "all" || device.supported);
+	const support = supportFilter.value;
+	const scopedDevices = support === "all" ? devices : devices.filter((device) => device.supported === (support === "supported"));
 	const visibleDevices = scopedDevices.filter(matchesFilters).sort(compareDevices);
 	tableBody.replaceChildren(...visibleDevices.map((device) => {
 		const row = document.createElement("tr");
@@ -98,12 +118,16 @@ function render() {
 			cell(device.connectIqId || "—"),
 			cell(formatMemory(device.memory.watchFace)),
 			cell(device.apiVersion),
+			supportCell(device),
 		);
 		return row;
 	}));
+	const visibleCount = visibleDevices.length === scopedDevices.length
+		? String(visibleDevices.length)
+		: `${visibleDevices.length} of ${scopedDevices.length}`;
 	summary.replaceChildren(...[
-		`${visibleDevices.length} of ${scopedDevices.length} devices`,
-		`${scopedDevices.filter((device) => device.memory.watchFace >= 0).length} documented`,
+		`${visibleCount} ${support === "all" ? "shown" : support}`,
+		`${devices.length} documented`,
 	].map((text) => {
 		const item = document.createElement("li");
 		item.textContent = text;
@@ -114,7 +138,6 @@ function render() {
 		button.closest("th").setAttribute("aria-sort", active ? sortDirection : "none");
 		button.textContent = `${columnLabels[button.dataset.sortColumn]}${active ? (sortDirection === "ascending" ? " ↑" : " ↓") : ""}`;
 	});
-	scopeButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.deviceScope === deviceScope)));
 }
 
 sortButtons.forEach((button) => button.addEventListener("click", () => {
@@ -128,9 +151,6 @@ filters.forEach((filter) => {
 	filter.addEventListener("input", render);
 	filter.addEventListener("change", render);
 });
-scopeButtons.forEach((button) => button.addEventListener("click", () => {
-	deviceScope = button.dataset.deviceScope;
-	render();
-}));
+supportFilter.addEventListener("change", render);
 populateFilters();
 render();

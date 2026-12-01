@@ -27,24 +27,19 @@
       <p class="eyebrow"><a class="ui-back-link" href="../" data-site-back data-state-transfer>← phase0</a><span data-site-back-separator> · </span>Garmin Connect IQ reference</p>
       <h1>Device Reference</h1>
       <p class="lede">Display shape and technology, resolution, API versions, and documented watch face memory limits for devices in the Connect IQ device catalog.</p>
-      <div class="devices-table-toolbar">
-        <ul class="devices-summary ui-feature-list" id="devicesSummary"></ul>
-        <div class="ui-segmented ui-segmented--two devices-scope-control" role="group" aria-label="Device scope">
-          <button class="ui-segmented-option" type="button" data-device-scope="supported" aria-pressed="true">Supported</button>
-          <button class="ui-segmented-option" type="button" data-device-scope="all" aria-pressed="false">All</button>
-        </div>
-      </div>
+      <ul class="devices-summary ui-feature-list" id="devicesSummary"></ul>
       <div class="devices-table-wrap ui-card">
         <table class="devices-table">
           <thead>
             <tr>
               <th scope="col" aria-sort="ascending"><button type="button" data-sort-column="productId">Device</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort-column="resolution">Resolution</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort-column="screenShape">Shape</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort-column="screenType">Screen</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort-column="connectIqId">Connect IQ ID</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort-column="watchFaceMemory">Watch face memory</button></th>
-              <th scope="col" aria-sort="none"><button type="button" data-sort-column="apiVersion">API version</button></th>
+              <th scope="col" data-device-column="resolution" aria-sort="none"><button type="button" data-sort-column="resolution">Resolution</button></th>
+              <th scope="col" data-device-column="shape" aria-sort="none"><button type="button" data-sort-column="screenShape">Shape</button></th>
+              <th scope="col" data-device-column="screen" aria-sort="none"><button type="button" data-sort-column="screenType">Screen</button></th>
+              <th scope="col" data-device-column="connect-iq-id" aria-sort="none"><button type="button" data-sort-column="connectIqId">Connect IQ ID</button></th>
+              <th scope="col" data-device-column="memory" aria-sort="none"><button type="button" data-sort-column="watchFaceMemory">Watch face memory</button></th>
+              <th scope="col" data-device-column="api" aria-sort="none"><button type="button" data-sort-column="apiVersion">API version</button></th>
+              <th scope="col" class="device-support" aria-sort="none"><button type="button" data-sort-column="supported">Supported</button></th>
             </tr>
             <tr class="devices-table-filters">
               <th scope="col"><label><span class="ui-visually-hidden">Filter device</span><input type="search" data-filter-column="productId" placeholder="Filter devices" /></label></th>
@@ -54,6 +49,7 @@
               <th scope="col"><label><span class="ui-visually-hidden">Filter Connect IQ ID</span><input type="search" data-filter-column="connectIqId" placeholder="Filter IDs" /></label></th>
               <th scope="col"><label><span class="ui-visually-hidden">Filter watch face memory</span><select data-filter-column="watchFaceMemory"><option value="">All</option><option value="documented">Documented</option><option value="unknown">Unknown</option></select></label></th>
               <th scope="col"><label><span class="ui-visually-hidden">Filter API version</span><input type="search" data-filter-column="apiVersion" placeholder="Filter API" /></label></th>
+              <th scope="col"><label><span class="ui-visually-hidden">Filter by phase0 support</span><select data-support-filter><option value="all">All</option><option value="supported" selected>Yes</option><option value="unsupported">No</option></select></label></th>
             </tr>
           </thead>
           <tbody id="devicesTableBody"></tbody>

@@ -27,6 +27,7 @@ def test_site_devices_include_device_display_and_memory_data() -> None:
         "connectIqId": "fenix7",
         "productId": "Fenix 7 / quatix 7",
         "supported": True,
+        "unsupportedReason": None,
         "resolution": {"height": 260, "width": 260},
         "screenShape": "round",
         "screenType": "MIP64",
@@ -36,20 +37,54 @@ def test_site_devices_include_device_display_and_memory_data() -> None:
     assert by_connect_iq_id["fenix7spro"]["memory"]["watchFace"] == 131072
     assert by_connect_iq_id["instinct2"]["screenShape"] == "semi-octagon"
     assert by_connect_iq_id["venusq2"]["screenShape"] == "rectangle"
+    # fmt: off
     assert by_connect_iq_id["fr735xt"] == {
         "connectIqId": "fr735xt",
         "productId": "Forerunner 735XT",
         "supported": False,
+        "unsupportedReason": \
+            "phase0 requires Connect IQ API 3.4.0 or later. This device lists API 2.4.",
         "resolution": {"height": 180, "width": 215},
         "screenShape": "semi-round",
         "screenType": "MIP16",
         "memory": {"watchFace": 65536},
         "apiVersion": "2.4",
     }
+    # fmt: on
     assert by_connect_iq_id["fr745"]["supported"] is False
+    assert by_connect_iq_id["fr55"]["supported"] is False
+    assert by_connect_iq_id["fr55"]["unsupportedReason"] == (
+        "phase0 has no display profile for eight-color MIP screens."
+    )
+    assert by_connect_iq_id["instinct2"]["unsupportedReason"] == (
+        "phase0 has no display profile for two-color MIP screens."
+    )
+    assert by_connect_iq_id["bounce2"]["unsupportedReason"] == (
+        "phase0 requires verified Connect IQ touch input capabilities. "
+        "This model's touch input profile is unverified."
+    )
     assert "Forerunner 745" in [device["productId"] for device in devices]
     assert {device["connectIqId"] for device in devices if device["supported"]} == set(
         supported_connect_iq_ids(Path("manifest.xml.tmpl"))
+    )
+
+
+def test_site_devices_reports_when_a_model_has_no_documented_limitation(
+    tmp_path: Path,
+) -> None:
+    manifest = tmp_path / "manifest.xml"
+    manifest.write_text(
+        '<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq">'
+        '<iq:application minApiLevel="3.4.0"><iq:products/></iq:application>'
+        "</iq:manifest>"
+    )
+    fenix = next(
+        device for device in device_data(manifest) if device["connectIqId"] == "fenix7"
+    )
+
+    assert not fenix["supported"]
+    assert fenix["unsupportedReason"] == (
+        "phase0 is unavailable for this model. No specific compatibility limitation is documented."
     )
 
 

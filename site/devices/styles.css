@@ -2,43 +2,44 @@
 
 .devices-page h1 { max-width: none; }
 
-.devices-table-toolbar {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-3);
-}
-
 .devices-summary { margin: var(--space-4) 0 var(--space-2); }
-
-.devices-scope-control { flex: 0 0 auto; }
 
 .devices-table-wrap { overflow-x: auto; padding: 0; }
 
 .devices-table {
 	width: 100%;
-	min-width: 860px;
+	min-width: 720px;
 	border-collapse: collapse;
+	table-layout: fixed;
 	color: var(--copy);
 	font-size: 0.9rem;
 }
 
 .devices-table th,
 .devices-table td {
-	padding: 14px 16px;
+	padding: 10px 8px;
 	border-bottom: 1px solid var(--rule);
+	overflow-wrap: anywhere;
 	text-align: left;
 	vertical-align: top;
 }
 
 .devices-table th {
+	box-sizing: border-box;
 	background: color-mix(in srgb, var(--panel-strong) 88%, transparent);
 	color: var(--setting-label);
 	font-size: 0.75rem;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	white-space: nowrap;
 }
+
+.devices-table th[data-device-column="resolution"] { width: 12%; }
+.devices-table th[data-device-column="shape"],
+.devices-table th[data-device-column="screen"] { width: 10%; }
+.devices-table th[data-device-column="connect-iq-id"],
+.devices-table th[data-device-column="memory"] { width: 13%; }
+.devices-table th[data-device-column="api"] { width: 10%; }
+.devices-table th.device-support { width: 11%; }
 
 .devices-table th button {
 	padding: 0;
@@ -53,14 +54,17 @@
 
 .devices-table th button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
 
+.devices-table .device-support { text-align: center; }
+.device-support input { pointer-events: none; }
+
 .devices-table-filters th { padding-top: 8px; padding-bottom: 10px; }
 
 .devices-table-filters input,
 .devices-table-filters select {
 	box-sizing: border-box;
 	width: 100%;
-	min-width: 100px;
-	padding: 7px 8px;
+	min-width: 0;
+	padding: 6px 5px;
 	border: 1px solid var(--chip-border);
 	border-radius: 5px;
 	background: var(--control-bg);
@@ -79,7 +83,4 @@
 
 @media (max-width: 560px) {
 	.devices-page { width: calc(100% - 20px); }
-	.devices-table-toolbar { align-items: flex-start; flex-direction: column; }
-	.devices-table th,
-	.devices-table td { padding: 12px; }
 }
