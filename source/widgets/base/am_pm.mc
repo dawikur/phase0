@@ -45,7 +45,7 @@ module Widgets {
 				Fonts.ICON_AM_PM_BEGIN + Fonts.ICON_AM_PM_END
 			);
 			var bar_width = Render.IconsRawWidth(_dc, Fonts.ICON_AM_PM_FRAME);
-			self.fallback_width_ = Render.IconsWidth(_dc, Fonts.ICON_DAWN);
+			self.fallback_width_ = Render.IconsWidth(_dc, Fonts.ICON_SUNRISE);
 			var bar_all_count = Render.BarCount(
 				self.size_x - Render.SHADOW_OFFSET,
 				frame_border_width,
@@ -70,9 +70,9 @@ module Widgets {
 			var label = Data.Units.getAmPm(Runtime.clock.hour);
 			var fallback = null;
 			if (label.equals("am")) {
-				fallback = Fonts.ICON_DAWN;
+				fallback = Fonts.ICON_SUNRISE;
 			} else if (label.equals("pm")) {
-				fallback = Fonts.ICON_DUSK;
+				fallback = Fonts.ICON_SUNSET;
 			}
 
 			var label_width = Render.TextWidth(_dc, label, Render.SIZE_SMALL);

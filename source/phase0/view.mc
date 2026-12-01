@@ -731,7 +731,10 @@ module Phase0 {
 			var am_pm_is_small = left_space_x < am_pm_size_x;
 
 			if (am_pm_is_small) {
-				var am_pm_icon_size_x = Render.IconsWidth(_dc, Fonts.ICON_DAWN);
+				var am_pm_icon_size_x = Render.IconsWidth(
+					_dc,
+					Fonts.ICON_SUNRISE
+				);
 
 				am_pm_size_x =
 					left_space_x < am_pm_icon_size_x ? 0 : am_pm_icon_size_x;

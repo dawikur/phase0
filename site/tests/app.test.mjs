@@ -189,7 +189,7 @@ function createHarness({ hash = "", search = "", prefersDark = false, pathname =
 						id: "TopOuter",
 						region: "top_outer",
 						title: "Top",
-						settings: [{ title: "Content", type: "list", options: [{ label: "Battery percentage", value: 1 }, { label: "Dawn or dusk with moon", value: 2 }] }],
+						settings: [{ title: "Content", type: "list", options: [{ label: "Battery percentage", value: 1 }, { label: "Sunrise or sunset with moon", value: 2 }] }],
 					},
 					{
 						id: "TopMiddle",
@@ -206,7 +206,7 @@ function createHarness({ hash = "", search = "", prefersDark = false, pathname =
 						id: "BottomOuter",
 						region: "bottom_outer",
 						title: "Bottom",
-						settings: [{ title: "Content", type: "list", options: [{ label: "Battery percentage", value: 1 }, { label: "Dawn or dusk with sun", value: 2 }] }],
+						settings: [{ title: "Content", type: "list", options: [{ label: "Battery percentage", value: 1 }, { label: "Sunrise or sunset with sun", value: 2 }] }],
 					},
 					{
 						id: "BottomMiddle",
@@ -540,7 +540,7 @@ test("outer hotspots show battery and sun or moon choices for each slot", () => 
 
 		assert.match(html, /Battery or sun and moon/);
 		assert.match(html, /Battery percentage/);
-		assert.match(html, /Dawn or dusk with (sun|moon)/);
+		assert.match(html, /Sunrise or sunset with (sun|moon)/);
 	}
 });
 

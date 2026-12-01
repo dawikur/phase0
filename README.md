@@ -15,6 +15,7 @@ pinned Node dependencies (`npm ci`).
 make help            # list targets, arguments, devices, and modes
 make test            # Python and website tests
 make build           # developer PRG for fr955 (the default device)
+make sdk era         # open the graphical ERA Viewer from the active SDK
 ```
 
 Use `DEVICE=<id>` to build for another device in `manifest.xml.tmpl`. Build

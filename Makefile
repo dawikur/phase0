@@ -1,5 +1,37 @@
 # Copyright (c) 2026 Dawid Kurek <hello@dawikur.dev>
 
+ACTIVE_SDK = $(shell cat "$(HOME)/.Garmin/ConnectIQ/current-sdk.cfg")
+
+ifneq ($(filter sdk,$(MAKECMDGOALS)),)
+
+SDK_TOOL := $(filter-out sdk,$(MAKECMDGOALS))
+ifneq ($(words $(SDK_TOOL)),1)
+$(error Usage: make sdk <tool>)
+endif
+ifneq ($(findstring /,$(SDK_TOOL)),)
+$(error Pass a tool name from the SDK bin directory)
+endif
+
+SDK_DIR := $(ACTIVE_SDK)
+SDK_BIN := $(patsubst %/,%,$(SDK_DIR))/bin
+SDK_TOOL_PATH := $(SDK_BIN)/$(SDK_TOOL)
+
+.PHONY: sdk $(SDK_TOOL)
+sdk: # run a tool from the active Connect IQ SDK
+	@test -n "$(SDK_DIR)" || { echo "No active Connect IQ SDK configured" >&2; exit 1; }
+ifeq ($(SDK_TOOL),era)
+	@test -r "$(SDK_BIN)/era.jar" || { echo "SDK tool unavailable: era.jar" >&2; exit 1; }
+	@cd "$(SDK_BIN)" && exec java -jar era.jar
+else
+	@test -x "$(SDK_TOOL_PATH)" && test -f "$(SDK_TOOL_PATH)" || { echo "SDK tool unavailable: $(SDK_TOOL)" >&2; exit 1; }
+	@"$(SDK_TOOL_PATH)"
+endif
+
+$(SDK_TOOL): sdk
+	@:
+
+else
+
 # ---- arguments ----
 
 # binary name
@@ -89,10 +121,10 @@ SDK_TARGETS := b build build_optimized bo build_release br s simulate st simulat
 
 ifneq ($(strip $(MAKECMDGOALS)),)
 ifneq ($(filter $(SDK_TARGETS),$(MAKECMDGOALS)),)
-SDK_DIR := $(shell cat "$(HOME)/.Garmin/ConnectIQ/current-sdk.cfg")
+SDK_DIR := $(ACTIVE_SDK)
 endif
 else
-SDK_DIR := $(shell cat "$(HOME)/.Garmin/ConnectIQ/current-sdk.cfg")
+SDK_DIR := $(ACTIVE_SDK)
 endif
 
 SDK_DIR   := $(patsubst %/,%,$(SDK_DIR))/
@@ -734,3 +766,5 @@ h help: # print help message
 	printf "\n"
 .PHONY: help
 .PHONY: help
+
+endif

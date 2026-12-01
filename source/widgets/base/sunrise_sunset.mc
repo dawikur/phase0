@@ -9,16 +9,16 @@ import Toybox.Time;
 import Toybox.Weather;
 
 module Widgets {
-	class DawnDuskBase extends Base {
+	class SunriseSunsetBase extends Base {
 		static const MOON_PHASES = 16;
 		static const CACHE_TTL_HOURS = 48;
-		static const CACHE_KEY_SUNRISE = "dawn_dusk_sunrise";
-		static const CACHE_KEY_SUNSET = "dawn_dusk_sunset";
+		static const CACHE_KEY_SUNRISE = "sunrise_time";
+		static const CACHE_KEY_SUNSET = "sunset_time";
 		static const EVENT_DISPLAY_OFFSET_SECONDS = 5 * 60;
 
 		static const VALUE_BOTH = 0;
-		static const VALUE_DAWN = 1;
-		static const VALUE_DUSK = 2;
+		static const VALUE_SUNRISE = 1;
+		static const VALUE_SUNSET = 2;
 
 		static const MODE_SUN = 1 << 1;
 		static const MODE_MOON = 1 << 2;
@@ -27,20 +27,20 @@ module Widgets {
 
 		hidden var moon_phase_ as Lang.Number = 0;
 
-		hidden var dawn_ as Lang.String = "";
-		hidden var dusk_ as Lang.String = "";
+		hidden var sunrise_ as Lang.String = "";
+		hidden var sunset_ as Lang.String = "";
 		hidden var sunrise_seconds_ as Lang.Number? = null;
 		hidden var sunset_seconds_ as Lang.Number? = null;
 		hidden var value_mode_ as Lang.Number = VALUE_BOTH;
 		hidden var sunrise_before_sunset_ as Lang.Boolean = true;
 		hidden var icon_width_ as Lang.Number = 0;
-		hidden var dawn_dusk_width_ as Lang.Number = 0;
+		hidden var sunrise_sunset_width_ as Lang.Number = 0;
 		hidden var has_icon_ as Lang.Boolean = false;
 
 		hidden var show_label_ as Lang.Boolean = true;
 
-		hidden var dawn_label_ as Lang.String;
-		hidden var dusk_label_ as Lang.String;
+		hidden var sunrise_label_ as Lang.String;
+		hidden var sunset_label_ as Lang.String;
 		hidden var mode_ as Lang.Number;
 		hidden var on_top_ as Lang.Boolean;
 
@@ -56,24 +56,24 @@ module Widgets {
 			self.on_top_ = _on_top;
 			self.has_icon_ = (self.mode_ & (MODE_MOON | MODE_SUN)) != 0;
 
-			self.dawn_label_ = Resources.get(Rez.Strings.LABEL_DAWN);
-			self.dusk_label_ = Resources.get(Rez.Strings.LABEL_DUSK);
+			self.sunrise_label_ = Resources.get(Rez.Strings.LABEL_SUNRISE);
+			self.sunset_label_ = Resources.get(Rez.Strings.LABEL_SUNSET);
 		}
 
 		function refresh(_dc as Graphics.Dc) as Void {
-			var previous_dawn = self.dawn_;
-			var previous_dusk = self.dusk_;
+			var previous_sunrise = self.sunrise_;
+			var previous_sunset = self.sunset_;
 			var previous_moon_phase = self.moon_phase_;
 			var previous_sunrise_before_sunset = self.sunrise_before_sunset_;
 			var previous_value_mode = self.value_mode_;
 
-			self.dawn_ = "";
-			self.dusk_ = "";
+			self.sunrise_ = "";
+			self.sunset_ = "";
 			self.sunrise_seconds_ = null;
 			self.sunset_seconds_ = null;
 			self.sunrise_before_sunset_ = true;
 
-			self.moon_phase_ = DawnDuskBase.MoonPhase(Runtime.now);
+			self.moon_phase_ = SunriseSunsetBase.MoonPhase(Runtime.now);
 
 			var sunrise = null;
 			var sunset = null;
@@ -96,8 +96,10 @@ module Widgets {
 			}
 
 			if (sunrise == null or sunset == null) {
-				sunrise = self.loadSunTime_(DawnDuskBase.CACHE_KEY_SUNRISE);
-				sunset = self.loadSunTime_(DawnDuskBase.CACHE_KEY_SUNSET);
+				sunrise = self.loadSunTime_(
+					SunriseSunsetBase.CACHE_KEY_SUNRISE
+				);
+				sunset = self.loadSunTime_(SunriseSunsetBase.CACHE_KEY_SUNSET);
 			}
 
 			if (sunrise != null and sunset != null) {
@@ -109,8 +111,8 @@ module Widgets {
 
 			self.updateValueMode_();
 			if (
-				previous_dawn != self.dawn_ or
-				previous_dusk != self.dusk_ or
+				previous_sunrise != self.sunrise_ or
+				previous_sunset != self.sunset_ or
 				previous_moon_phase != self.moon_phase_ or
 				previous_sunrise_before_sunset != self.sunrise_before_sunset_ or
 				previous_value_mode != self.value_mode_
@@ -129,7 +131,7 @@ module Widgets {
 			Base.resize(_dc, _size_x, _size_y);
 			self.is_dirty_ = true;
 
-			self.dawn_dusk_width_ = Render.TextWidth(
+			self.sunrise_sunset_width_ = Render.TextWidth(
 				_dc,
 				"00:00",
 				Render.SIZE_SMALL
@@ -176,10 +178,10 @@ module Widgets {
 		}
 
 		hidden function layoutWidth_(_mode as Lang.Number) as Lang.Number {
-			if (_mode == VALUE_DAWN or _mode == VALUE_DUSK) {
-				return self.icon_width_ + self.dawn_dusk_width_;
+			if (_mode == VALUE_SUNRISE or _mode == VALUE_SUNSET) {
+				return self.icon_width_ + self.sunrise_sunset_width_;
 			}
-			return 2 * self.dawn_dusk_width_ + self.icon_width_;
+			return 2 * self.sunrise_sunset_width_ + self.icon_width_;
 		}
 
 		hidden function updateValueMode_() as Void {
@@ -207,29 +209,29 @@ module Widgets {
 		) as Void {
 			self.sunrise_seconds_ = _sunrise_seconds;
 			self.sunset_seconds_ = _sunset_seconds;
-			self.dawn_ = self.formatTime_(_sunrise_seconds);
-			self.dusk_ = self.formatTime_(_sunset_seconds);
+			self.sunrise_ = self.formatTime_(_sunrise_seconds);
+			self.sunset_ = self.formatTime_(_sunset_seconds);
 			self.sunrise_before_sunset_ = _sunrise_seconds <= _sunset_seconds;
 		}
 
 		hidden function currentValueMode_() as Lang.Number {
 			if (self.sunrise_seconds_ == null or self.sunset_seconds_ == null) {
-				return VALUE_DAWN;
+				return VALUE_SUNRISE;
 			}
 
 			var now_seconds = Runtime.day_seconds;
 			var sunrise_seconds = self.sunrise_seconds_ as Lang.Number;
 			var sunset_seconds = self.sunset_seconds_ as Lang.Number;
-			var dawn_end = self.dayWrap_(
-				sunrise_seconds + DawnDuskBase.EVENT_DISPLAY_OFFSET_SECONDS
+			var sunrise_end = self.dayWrap_(
+				sunrise_seconds + SunriseSunsetBase.EVENT_DISPLAY_OFFSET_SECONDS
 			);
-			var dusk_end = self.dayWrap_(
-				sunset_seconds + DawnDuskBase.EVENT_DISPLAY_OFFSET_SECONDS
+			var sunset_end = self.dayWrap_(
+				sunset_seconds + SunriseSunsetBase.EVENT_DISPLAY_OFFSET_SECONDS
 			);
 
-			return self.isWithinDayRange_(now_seconds, dusk_end, dawn_end)
-				? VALUE_DAWN
-				: VALUE_DUSK;
+			return self.isWithinDayRange_(now_seconds, sunset_end, sunrise_end)
+				? VALUE_SUNRISE
+				: VALUE_SUNSET;
 		}
 
 		hidden function dayWrap_(_seconds as Lang.Number) as Lang.Number {
@@ -266,8 +268,8 @@ module Widgets {
 			_sunrise as Lang.Number,
 			_sunset as Lang.Number
 		) as Void {
-			Cache.setValue(DawnDuskBase.CACHE_KEY_SUNRISE, _sunrise);
-			Cache.setValue(DawnDuskBase.CACHE_KEY_SUNSET, _sunset);
+			Cache.setValue(SunriseSunsetBase.CACHE_KEY_SUNRISE, _sunrise);
+			Cache.setValue(SunriseSunsetBase.CACHE_KEY_SUNSET, _sunset);
 		}
 
 		hidden function loadSunTime_(
@@ -275,7 +277,7 @@ module Widgets {
 		) as Lang.Number? {
 			var value = Cache.getValue(
 				_cache_key,
-				DawnDuskBase.CACHE_TTL_HOURS
+				SunriseSunsetBase.CACHE_TTL_HOURS
 			);
 			return value != null ? value as Lang.Number : null;
 		}
@@ -287,7 +289,7 @@ module Widgets {
 		) as Void {
 			if (self.value_mode_ != VALUE_BOTH) {
 				var label = self.labelForValueMode_(self.value_mode_);
-				var content_width = self.dawn_dusk_width_;
+				var content_width = self.sunrise_sunset_width_;
 				if (self.has_icon_) {
 					content_width += self.icon_width_;
 				}
@@ -307,7 +309,7 @@ module Widgets {
 			var right_value_mode = self.rightValueMode_();
 
 			if (self.value_mode_ != right_value_mode) {
-				pos_x += self.dawn_dusk_width_;
+				pos_x += self.sunrise_sunset_width_;
 				Render.Label(
 					_dc,
 					Render.accent,
@@ -338,7 +340,7 @@ module Widgets {
 			_pos_y as Lang.Number
 		) as Void {
 			var color =
-				self.dawn_.length() != 0 and self.dusk_.length() != 0
+				self.sunrise_.length() != 0 and self.sunset_.length() != 0
 					? Render.foreground
 					: Render.shade;
 			var pos_x = CenterStart(_pos_x, self.size_x);
@@ -346,7 +348,7 @@ module Widgets {
 			var right_value_mode = self.rightValueMode_();
 
 			if (self.value_mode_ == VALUE_BOTH or self.isLeftValueMode_()) {
-				pos_x += self.dawn_dusk_width_;
+				pos_x += self.sunrise_sunset_width_;
 				Render.Text(
 					_dc,
 					color,
@@ -388,11 +390,11 @@ module Widgets {
 		}
 
 		hidden function leftValueMode_() as Lang.Number {
-			return self.sunrise_before_sunset_ ? VALUE_DAWN : VALUE_DUSK;
+			return self.sunrise_before_sunset_ ? VALUE_SUNRISE : VALUE_SUNSET;
 		}
 
 		hidden function rightValueMode_() as Lang.Number {
-			return self.sunrise_before_sunset_ ? VALUE_DUSK : VALUE_DAWN;
+			return self.sunrise_before_sunset_ ? VALUE_SUNSET : VALUE_SUNRISE;
 		}
 
 		hidden function isLeftValueMode_() as Lang.Boolean {
@@ -402,18 +404,18 @@ module Widgets {
 		hidden function labelForValueMode_(
 			_value_mode as Lang.Number
 		) as Lang.String {
-			return _value_mode == VALUE_DAWN
-				? self.dawn_label_
-				: self.dusk_label_;
+			return _value_mode == VALUE_SUNRISE
+				? self.sunrise_label_
+				: self.sunset_label_;
 		}
 
 		hidden function textForValueMode_(
 			_value_mode as Lang.Number
 		) as Lang.String {
-			if (_value_mode == VALUE_DAWN) {
-				return self.dawn_.length() != 0 ? self.dawn_ : "00:00";
+			if (_value_mode == VALUE_SUNRISE) {
+				return self.sunrise_.length() != 0 ? self.sunrise_ : "00:00";
 			}
-			return self.dusk_.length() != 0 ? self.dusk_ : "00:00";
+			return self.sunset_.length() != 0 ? self.sunset_ : "00:00";
 		}
 
 		hidden function renderMoon_(
@@ -422,7 +424,8 @@ module Widgets {
 			_pos_y as Lang.Number
 		) as Void {
 			var is_new_moon = self.moon_phase_ == 0;
-			var is_full_moon = self.moon_phase_ == DawnDuskBase.MOON_PHASES / 2;
+			var is_full_moon =
+				self.moon_phase_ == SunriseSunsetBase.MOON_PHASES / 2;
 			var moon_icon = (
 				Fonts.ICON_MOON_00.toCharArray()[0] + self.moon_phase_
 			).toString();
@@ -481,13 +484,13 @@ module Widgets {
 					? self.currentValueMode_()
 					: self.value_mode_;
 
-			if (value_mode == VALUE_DAWN) {
+			if (value_mode == VALUE_SUNRISE) {
 				Render.Icons(
 					_dc,
 					Render.foreground,
 					_pos_x,
 					pos_y,
-					Fonts.ICON_DAWN,
+					Fonts.ICON_SUNRISE,
 					"",
 					Graphics.TEXT_JUSTIFY_CENTER
 				);
@@ -497,7 +500,7 @@ module Widgets {
 					Render.foreground,
 					_pos_x,
 					pos_y,
-					Fonts.ICON_DUSK,
+					Fonts.ICON_SUNSET,
 					"",
 					Graphics.TEXT_JUSTIFY_CENTER
 				);
@@ -544,11 +547,11 @@ module Widgets {
 
 			// Center each phase in its bucket
 			var phaseIndex = Math.floor(
-				phase * DawnDuskBase.MOON_PHASES + 0.5
+				phase * SunriseSunsetBase.MOON_PHASES + 0.5
 			).toNumber();
 
 			// Wrap just in case
-			if (phaseIndex == DawnDuskBase.MOON_PHASES) {
+			if (phaseIndex == SunriseSunsetBase.MOON_PHASES) {
 				phaseIndex = 0;
 			}
 
@@ -604,7 +607,7 @@ module Widgets {
 					);
 
 					Test.assertEqual(
-						DawnDuskBase.MoonPhase(
+						SunriseSunsetBase.MoonPhase(
 							new_moon.add(one_day.multiply(day))
 						),
 						moon_phase
@@ -616,68 +619,68 @@ module Widgets {
 		}
 	}
 
-	class DawnAndDusk extends DawnDuskBase {
+	class SunriseAndSunset extends SunriseSunsetBase {
 		function initialize(
 			_properties as Properties.Widget,
 			_on_top as Lang.Boolean
 		) {
-			DawnDuskBase.initialize(_on_top, DawnDuskBase.MODE_AND);
+			SunriseSunsetBase.initialize(_on_top, SunriseSunsetBase.MODE_AND);
 		}
 	}
 
-	class DawnOrDusk extends DawnDuskBase {
+	class SunriseOrSunset extends SunriseSunsetBase {
 		function initialize(
 			_properties as Properties.Widget,
 			_on_top as Lang.Boolean
 		) {
-			DawnDuskBase.initialize(_on_top, DawnDuskBase.MODE_OR);
+			SunriseSunsetBase.initialize(_on_top, SunriseSunsetBase.MODE_OR);
 		}
 	}
 
-	class DawnAndDuskMoon extends DawnDuskBase {
+	class SunriseAndSunsetMoon extends SunriseSunsetBase {
 		function initialize(
 			_properties as Properties.Widget,
 			_on_top as Lang.Boolean
 		) {
-			DawnDuskBase.initialize(
+			SunriseSunsetBase.initialize(
 				_on_top,
-				DawnDuskBase.MODE_AND | DawnDuskBase.MODE_MOON
+				SunriseSunsetBase.MODE_AND | SunriseSunsetBase.MODE_MOON
 			);
 		}
 	}
 
-	class DawnOrDuskMoon extends DawnDuskBase {
+	class SunriseOrSunsetMoon extends SunriseSunsetBase {
 		function initialize(
 			_properties as Properties.Widget,
 			_on_top as Lang.Boolean
 		) {
-			DawnDuskBase.initialize(
+			SunriseSunsetBase.initialize(
 				_on_top,
-				DawnDuskBase.MODE_OR | DawnDuskBase.MODE_MOON
+				SunriseSunsetBase.MODE_OR | SunriseSunsetBase.MODE_MOON
 			);
 		}
 	}
 
-	class DawnAndDuskSun extends DawnDuskBase {
+	class SunriseAndSunsetSun extends SunriseSunsetBase {
 		function initialize(
 			_properties as Properties.Widget,
 			_on_top as Lang.Boolean
 		) {
-			DawnDuskBase.initialize(
+			SunriseSunsetBase.initialize(
 				_on_top,
-				DawnDuskBase.MODE_AND | DawnDuskBase.MODE_SUN
+				SunriseSunsetBase.MODE_AND | SunriseSunsetBase.MODE_SUN
 			);
 		}
 	}
 
-	class DawnOrDuskSun extends DawnDuskBase {
+	class SunriseOrSunsetSun extends SunriseSunsetBase {
 		function initialize(
 			_properties as Properties.Widget,
 			_on_top as Lang.Boolean
 		) {
-			DawnDuskBase.initialize(
+			SunriseSunsetBase.initialize(
 				_on_top,
-				DawnDuskBase.MODE_OR | DawnDuskBase.MODE_SUN
+				SunriseSunsetBase.MODE_OR | SunriseSunsetBase.MODE_SUN
 			);
 		}
 	}

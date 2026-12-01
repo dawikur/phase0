@@ -116,7 +116,9 @@ def test_compact_magenta_and_focused_scenario_widgets() -> None:
     assert magenta.properties["TopMiddleData0"] == _DATA_WITH_ICON.UV_INDEX.value
     assert magenta.properties["TopMiddleData1"] == _DATA_WITH_ICON.RAIN.value
     assert magenta.properties["TopOuterData"] == _WIDGETS.BATTERY_ICON.value
-    assert magenta.properties["BottomOuterData"] == _WIDGETS.DAWN_OR_DUSK_MOON.value
+    assert (
+        magenta.properties["BottomOuterData"] == _WIDGETS.SUNRISE_OR_SUNSET_MOON.value
+    )
     assert (
         magenta.properties["BottomMiddleData0"]
         == _DATA_ALL.ACTIVE_MINUTES_PER_DAY.value
@@ -129,7 +131,7 @@ def test_compact_magenta_and_focused_scenario_widgets() -> None:
     assert focused.properties["TopMiddleData0"] == _DATA_WITH_ICON.NONE.value
     assert focused.properties["BottomMiddleData0"] == _DATA_ALL.ALTITUDE.value
     assert focused.properties["BottomMiddleData1"] == _DATA_ALL.RECOVERY_TIME.value
-    assert focused.properties["TopOuterData"] == _WIDGETS.DAWN_AND_DUSK_SUN.value
+    assert focused.properties["TopOuterData"] == _WIDGETS.SUNRISE_AND_SUNSET_SUN.value
     assert (
         focused.properties["BottomOuterData"] == _WIDGETS.BATTERY_DAYS_REMAINING.value
     )

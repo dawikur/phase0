@@ -22,12 +22,12 @@ class Options(StableOptions):
     BATTERY_PERCENTAGE = auto()
     BLUETOOTH_CONNECTED = auto()
     BLUETOOTH_DISCONNECTED = auto()
-    DAWN_AND_DUSK = auto()
-    DAWN_AND_DUSK_MOON = auto()
-    DAWN_AND_DUSK_SUN = auto()
-    DAWN_OR_DUSK = auto()
-    DAWN_OR_DUSK_MOON = auto()
-    DAWN_OR_DUSK_SUN = auto()
+    SUNRISE_AND_SUNSET = auto()
+    SUNRISE_AND_SUNSET_MOON = auto()
+    SUNRISE_AND_SUNSET_SUN = auto()
+    SUNRISE_OR_SUNSET = auto()
+    SUNRISE_OR_SUNSET_MOON = auto()
+    SUNRISE_OR_SUNSET_SUN = auto()
     GAUGE = auto()
     ICON = auto()
     LARGE = auto()
@@ -41,12 +41,12 @@ EXTRA_WIDGETS = [
     Options.BATTERY_DAYS_REMAINING,
     Options.BATTERY_ICON,
     Options.BATTERY_PERCENTAGE,
-    Options.DAWN_AND_DUSK,
-    Options.DAWN_AND_DUSK_MOON,
-    Options.DAWN_AND_DUSK_SUN,
-    Options.DAWN_OR_DUSK,
-    Options.DAWN_OR_DUSK_MOON,
-    Options.DAWN_OR_DUSK_SUN,
+    Options.SUNRISE_AND_SUNSET,
+    Options.SUNRISE_AND_SUNSET_MOON,
+    Options.SUNRISE_AND_SUNSET_SUN,
+    Options.SUNRISE_OR_SUNSET,
+    Options.SUNRISE_OR_SUNSET_MOON,
+    Options.SUNRISE_OR_SUNSET_SUN,
 ]
 
 
@@ -103,7 +103,7 @@ def Widgets(  # pylint: disable=invalid-name
         Any,
         IntEnum(
             "Widget",
-            {datum.name: datum.value for datum in EXTRA_WIDGETS},
+            {option.name: option.value for option in EXTRA_WIDGETS},
         ),
     )
 
@@ -190,7 +190,7 @@ def MemoryLow(  # pylint: disable=invalid-name
             "top outer",
             "Widget",
             [
-                Select("data", widgets.DAWN_OR_DUSK_MOON),
+                Select("data", widgets.SUNRISE_OR_SUNSET_MOON),
             ],
         ),
         Array(
@@ -303,7 +303,7 @@ def MemoryMedium(  # pylint: disable=invalid-name
             "top outer",
             "Widget",
             [
-                Select("data", widgets.DAWN_OR_DUSK_MOON),
+                Select("data", widgets.SUNRISE_OR_SUNSET_MOON),
             ],
         ),
         Array(

@@ -116,4 +116,5 @@ performance for abstraction.
   These rules do not authorize running simulator here.
 - Website: no client caches/persistent storage. Keep middle clear; outer hotspots
   fit content independently, within clock height/away from date, without overlaps.
-  Describe battery/dawn/dusk; repeated settings use italic `N`, not slot 1.
+  Describe battery, sunrise and sunset; repeated settings use italic `N`,
+  not slot 1.
