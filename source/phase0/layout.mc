@@ -3,6 +3,7 @@
 import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 module Phase0 {
@@ -26,6 +27,8 @@ module Phase0 {
 		var show_left as Lang.Boolean = false;
 		var show_right as Lang.Boolean = false;
 
+		hidden var is_rectangular_ as Lang.Boolean = false;
+
 		hidden var show_top_outer_ as Lang.Boolean = false;
 		hidden var show_top_middle_ as Lang.Boolean = false;
 		hidden var show_top_inner_ as Lang.Boolean = false;
@@ -45,6 +48,9 @@ module Phase0 {
 		) {
 			self.screen_size_x = _dc.getWidth();
 			self.screen_size_y = _dc.getHeight();
+			self.is_rectangular_ =
+				System.getDeviceSettings().screenShape ==
+				System.SCREEN_SHAPE_RECTANGLE;
 
 			self.show_top_outer_ = _show_top_outer;
 			self.show_top_middle_ = _show_top_middle;
@@ -266,7 +272,9 @@ module Phase0 {
 			self.top_inner = new Box(0, 0, 0, 0);
 			if (self.show_top_outer_) {
 				self.top_outer = Box.ForY(
+					self.screen_size_x,
 					self.screen_size_y,
+					self.is_rectangular_,
 					pos_y,
 					line_outer_height
 				);
@@ -274,7 +282,9 @@ module Phase0 {
 			}
 			if (self.show_top_middle_) {
 				self.top_middle = Box.ForY(
+					self.screen_size_x,
 					self.screen_size_y,
+					self.is_rectangular_,
 					pos_y,
 					line_middle_height
 				);
@@ -282,7 +292,9 @@ module Phase0 {
 			}
 			if (self.show_top_inner_) {
 				self.top_inner = Box.ForY(
+					self.screen_size_x,
 					self.screen_size_y,
+					self.is_rectangular_,
 					clock_pos_y - top_inner_gap_y - line_inner_height,
 					line_inner_height
 				);
@@ -315,7 +327,9 @@ module Phase0 {
 			self.bottom_outer = new Box(0, 0, 0, 0);
 			if (self.show_bottom_outer_) {
 				self.bottom_outer = Box.ForY(
+					self.screen_size_x,
 					self.screen_size_y,
+					self.is_rectangular_,
 					bottom_pos_y,
 					-line_outer_height
 				);
@@ -323,7 +337,9 @@ module Phase0 {
 			}
 			if (self.show_bottom_middle_) {
 				self.bottom_middle = Box.ForY(
+					self.screen_size_x,
 					self.screen_size_y,
+					self.is_rectangular_,
 					bottom_pos_y,
 					-line_middle_height
 				);
@@ -331,7 +347,9 @@ module Phase0 {
 			}
 			if (self.show_bottom_inner_) {
 				self.bottom_inner = Box.ForY(
+					self.screen_size_x,
 					self.screen_size_y,
+					self.is_rectangular_,
 					clock_pos_y +
 						clock_size_y +
 						bottom_inner_gap_y +

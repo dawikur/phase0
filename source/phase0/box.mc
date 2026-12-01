@@ -29,7 +29,9 @@ module Phase0 {
 		}
 
 		static function ForY(
+			_screen_size_x as Lang.Number,
 			_screen_size_y as Lang.Number,
+			_is_rectangular as Lang.Boolean,
 			_y as Lang.Number,
 			_dy as Lang.Number
 		) as Box {
@@ -46,6 +48,16 @@ module Phase0 {
 				end_y = _y + _dy;
 			}
 
+			var size_y = end_y - pos_y;
+			if (_is_rectangular) {
+				return new Box(
+					Render.SPACING,
+					pos_y,
+					_screen_size_x - 2 * Render.SPACING,
+					size_y
+				);
+			}
+
 			var size_pos = Math.floor(
 				Box.SecondLeg_(_screen_size_y, pos_y) * 2
 			).toNumber();
@@ -54,8 +66,7 @@ module Phase0 {
 			).toNumber();
 
 			var size_x = size_pos < size_end ? size_pos : size_end;
-			var pos_x = (_screen_size_y - size_x) / 2;
-			var size_y = end_y - pos_y;
+			var pos_x = (_screen_size_x - size_x) / 2;
 
 			return new Box(pos_x, pos_y, size_x, size_y);
 		}
@@ -87,7 +98,8 @@ module Phase0 {
 
 		(:test)
 		static function ForYTest(_logger as Test.Logger) as Lang.Boolean {
-			var below = Box.ForY(100, 10, 20);
+			var is_rectangular = false;
+			var below = Box.ForY(100, 100, is_rectangular, 10, 20);
 			Test.assertEqual(below.pos_x, 20);
 			Test.assertEqual(below.pos_y, 10);
 			Test.assertEqual(below.size_x, 60);
@@ -95,7 +107,7 @@ module Phase0 {
 			Test.assertEqual(below.end_x, 80);
 			Test.assertEqual(below.end_y, 30);
 
-			var above = Box.ForY(100, 60, -20);
+			var above = Box.ForY(100, 100, is_rectangular, 60, -20);
 			Test.assertEqual(above.pos_x, 1);
 			Test.assertEqual(above.pos_y, 40);
 			Test.assertEqual(above.size_x, 97);
@@ -103,6 +115,24 @@ module Phase0 {
 			Test.assertEqual(above.end_x, 98);
 			Test.assertEqual(above.end_y, 60);
 
+			return true;
+		}
+
+		(:test)
+		static function ForYRectangleTest(
+			_logger as Test.Logger
+		) as Lang.Boolean {
+			var is_rectangular = true;
+			var top = Box.ForY(320, 360, is_rectangular, 0, 20);
+			var bottom = Box.ForY(448, 486, is_rectangular, 486, -20);
+			Test.assertEqual(top.pos_x, Render.SPACING);
+			Test.assertEqual(top.end_x, 320 - Render.SPACING);
+			Test.assertEqual(top.pos_y, 0);
+			Test.assertEqual(top.end_y, 20);
+			Test.assertEqual(bottom.pos_x, Render.SPACING);
+			Test.assertEqual(bottom.end_x, 448 - Render.SPACING);
+			Test.assertEqual(bottom.pos_y, 466);
+			Test.assertEqual(bottom.end_y, 486);
 			return true;
 		}
 	}

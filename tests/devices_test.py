@@ -16,9 +16,9 @@ from scripts.utils.resources_jungle import supported_devices
 
 def test_devices_contains_all_converted_rows() -> None:
     assert isinstance(DEVICES, Devices)
-    assert len(DEVICES) == 149
+    assert len(DEVICES) == 150
     assert isinstance(DEVICES.all, list)
-    assert len(DEVICES.all) == 149
+    assert len(DEVICES.all) == 150
 
 
 def test_devices_accepts_variadic_items_and_returns_list_slices() -> None:
@@ -178,7 +178,7 @@ def test_devices_filter_by_screen_type() -> None:
     assert len(DEVICES.mip16) == 9
     assert len(DEVICES.mip64) == 70
     assert len(DEVICES.lcd) == 2
-    assert len(DEVICES.amoled) == 57
+    assert len(DEVICES.amoled) == 58
     assert all(device.screen_type == ScreenType.MIP2 for device in DEVICES.mip2)
     assert all(device.screen_type == ScreenType.MIP8 for device in DEVICES.mip8)
     assert all(device.screen_type == ScreenType.MIP16 for device in DEVICES.mip16)
@@ -225,7 +225,7 @@ def test_devices_expose_known_resolutions() -> None:
     assert len(DEVICES.resolution_280x280) == 10
     assert len(DEVICES.resolution_390x390) == 23
     assert len(DEVICES.resolution_416x416) == 13
-    assert len(DEVICES.resolution_454x454) == 15
+    assert len(DEVICES.resolution_454x454) == 16
 
 
 def test_manifest_products_match_supported_connect_iq_ids() -> None:

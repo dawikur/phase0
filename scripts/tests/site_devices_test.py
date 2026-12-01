@@ -13,7 +13,7 @@ def test_site_devices_include_device_display_and_memory_data() -> None:
         device["connectIqId"]: device for device in devices if device["connectIqId"]
     }
 
-    assert len(devices) == 149
+    assert len(devices) == 150
     assert by_connect_iq_id["approachs7243mm"]["resolution"] == {
         "height": 416,
         "width": 416,

@@ -43,7 +43,8 @@ performance for abstraction.
 
 - Minimum API 3.4.0; verify APIs and representative MIP64/AMOLED sizes/intervals.
   Manifest defines support, not `data/devices`; new devices need SDK watch-face
-  support. AMOLED must be round; use `Display.IS_AMOLED`, not API availability.
+  support. Use `Display.IS_AMOLED`, not API availability. Document shared layout
+  limitations for rectangular AMOLED devices in the manifest.
   LCD needs separate mode/font profiles. Device paths/exclusions belong in
   `scripts/generate_resources_jungle`; shared settings in `monkey.jungle`.
 - Touch comes from SDK `display.isTouch` (unknown `None`); reject unknown supported
