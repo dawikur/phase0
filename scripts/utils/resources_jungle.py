@@ -7,7 +7,7 @@ from scripts.utils.manifest import supported_connect_iq_ids
 
 MEMORY_CLASSES = {
     98304: "low",
-    114688: "medium",
+    114688: "high",
     131072: "high",
 }
 
@@ -40,15 +40,9 @@ def render_resources_jungle(manifest_xml: Path) -> str:
         "# Do not edit by hand.",
         "",
     ]
-    excluded_by_class = {
-        "low": ("memory_medium", "memory_high", "memory_not_low"),
-        "medium": ("memory_low", "memory_high", "memory_not_medium"),
-        "high": ("memory_low", "memory_medium", "memory_not_high"),
-    }
-
     for device in supported_devices(manifest_xml):
         memory_class = memory_class_for_limit(device.memory.watch_face)
-        excluded_annotations = ";".join(excluded_by_class[memory_class])
+        excluded_memory = "high" if memory_class == "low" else "low"
         font_profile = "amoled" if device.screen_type == ScreenType.AMOLED else "mip"
         excluded_font_profile = "mip" if font_profile == "amoled" else "amoled"
         if device.supports_touch is None:
@@ -66,7 +60,7 @@ def render_resources_jungle(manifest_xml: Path) -> str:
                 f"../resources/memory/{memory_class}/generated/fonts/{font_profile};"
                 f"../resources/fonts/{font_profile}/generated",
                 f"{qualifier}.excludeAnnotations = "
-                f"{excluded_annotations};display_{excluded_font_profile};{excluded_input}",
+                f"memory_{excluded_memory};display_{excluded_font_profile};{excluded_input}",
                 "",
             ]
         )

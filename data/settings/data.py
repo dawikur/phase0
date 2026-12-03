@@ -231,7 +231,7 @@ def MemoryLow(  # pylint: disable=invalid-name
     )
 
 
-def MemoryMedium(  # pylint: disable=invalid-name
+def MemoryHigh(  # pylint: disable=invalid-name
     data: Source,
     widgets: Any,
 ) -> Settings:
@@ -366,10 +366,3 @@ def MemoryMedium(  # pylint: disable=invalid-name
             ],
         ),
     )
-
-
-def MemoryHigh(  # pylint: disable=invalid-name
-    data: Source,
-    widgets: Any,
-) -> Settings:
-    return MemoryMedium(data, widgets)

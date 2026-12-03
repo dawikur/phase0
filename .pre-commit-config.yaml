@@ -10,11 +10,11 @@ repos:
                 bash -c 'printf "Sensitive file must not be committed: %s\n" "$@" >&2; exit 1' --
             language: system
             files: >-
-                (^|/)(developer_key|private_key|id_rsa|id_ed25519|id_ecdsa|\.env(\.(local|production))?|[^/]+\.(pem|der|key|p12|pfx|keystore))$
+                (^|/)(developer[_-]key|private[_-]key|id_rsa|id_ed25519|id_ecdsa|\.env(\.(local|production))?|[^/]+\.(pem|der|key|p12|pfx|keystore))$
 
           - id: make-resource
             name: Generate resources
-            entry: make resources
+            entry: make .resources
             language: system
             pass_filenames: false
             always_run: true
@@ -27,7 +27,7 @@ repos:
 
           - id: pytest
             name: Run tests
-            entry: make test
+            entry: make .test-suites
             language: system
             pass_filenames: false
 

@@ -420,7 +420,7 @@ def _generate_font_profile(  # pylint: disable=too-many-locals
             (fonts.TYPEFACE_ICONS, "small", "icons"),
         ]:
             name, atlas, fnt, names_comments = parse_font(*icon_meta_data)
-            for memory in ("low", "medium", "high"):
+            for memory in ("low", "high"):
                 icon_xml = XmlDocument.resource("fonts")
                 resource_folder = f"memory/{memory}/generated/fonts/{profile}"
                 if memory == "low":
@@ -445,7 +445,7 @@ def _generate_font_profile(  # pylint: disable=too-many-locals
                     elem_id = f"\\{elem_id}"
 
                 if comment in fonts.EXTRA_NAMES:
-                    fonts_mc.line("(:memory_not_low)")
+                    fonts_mc.line("(:memory_high)")
                 fonts_mc.line(f'const ICON_{name} = "{elem_id}";')
 
         # #########################################################################

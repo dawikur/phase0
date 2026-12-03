@@ -229,7 +229,7 @@ def test_restore_default_settings_regenerates_without_scenario_overrides(
     assert "PHASE0_STORE_SCREENSHOT_OVERRIDES" not in run.call_args.kwargs["env"]
 
 
-def test_run_scenario_builds_waits_captures_and_stops(
+def test_run_scenario_waits_captures_and_stops(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import scripts.utils.store_screenshots as screenshots
@@ -239,19 +239,14 @@ def test_run_scenario_builds_waits_captures_and_stops(
     )
     simulator = Simulator(MagicMock(), SmokeSignals(Event()), MagicMock())
     loader = WatchFaceLoader(MagicMock(), MagicMock())
-    settings = tmp_path / "settings.json"
+    settings = tmp_path / "phase0-fr255_release-settings.json"
     settings.touch()
-    build = tmp_path / "build"
     output = tmp_path / "store" / "preview.png"
     events: list[str] = []
     ready_events: list[Event | None] = []
 
-    monkeypatch.setattr(
-        screenshots, "_build_scenario", lambda *args, **kwargs: settings
-    )
-
     def start_watch_face(*_args: object, **kwargs: object) -> WatchFaceLoader:
-        assert kwargs["program"] == build / "phase0-fr255_release.prg"
+        assert kwargs["program"] == settings.with_name("phase0-fr255_release.prg")
         return loader
 
     monkeypatch.setattr(screenshots, "_start_watch_face", start_watch_face)
@@ -286,13 +281,12 @@ def test_run_scenario_builds_waits_captures_and_stops(
     )
     result = run_scenario(
         scenario,
-        make="make",
-        name="phase0",
-        build_dir=build,
+        settings=settings,
         sdk_dir=tmp_path / "sdk",
         output_dir=tmp_path / "store",
         simulator=simulator,
         window_session=WindowSession("0x2", {"0x2"}),
+        night_mode=False,
     )
 
     assert result == output
@@ -314,9 +308,6 @@ def test_run_scenario_leaves_shared_simulator_running_if_app_fails_to_start(
 
     simulator = Simulator(MagicMock(), SmokeSignals(Event()), MagicMock())
     monkeypatch.setattr(
-        screenshots, "_build_scenario", lambda *args, **kwargs: tmp_path
-    )
-    monkeypatch.setattr(
         screenshots,
         "_start_watch_face",
         MagicMock(side_effect=RuntimeError("launch failed")),
@@ -324,13 +315,12 @@ def test_run_scenario_leaves_shared_simulator_running_if_app_fails_to_start(
     with pytest.raises(RuntimeError, match="launch failed"):
         run_scenario(
             Scenario("preview", "fr255", {}),
-            make="make",
-            name="phase0",
-            build_dir=tmp_path / "build",
+            settings=tmp_path / "phase0-fr255_release-settings.json",
             sdk_dir=tmp_path / "sdk",
             output_dir=tmp_path / "store",
             simulator=simulator,
             window_session=WindowSession("0x2", {"0x2"}),
+            night_mode=False,
         )
 
 

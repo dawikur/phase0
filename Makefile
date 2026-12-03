@@ -17,7 +17,7 @@ SDK_BIN := $(patsubst %/,%,$(SDK_DIR))/bin
 SDK_TOOL_PATH := $(SDK_BIN)/$(SDK_TOOL)
 
 .PHONY: sdk $(SDK_TOOL)
-sdk: # run a tool from the active Connect IQ SDK
+sdk: # Run a tool from the active Connect IQ SDK
 	@test -n "$(SDK_DIR)" || { echo "No active Connect IQ SDK configured" >&2; exit 1; }
 ifeq ($(SDK_TOOL),era)
 	@test -r "$(SDK_BIN)/era.jar" || { echo "SDK tool unavailable: era.jar" >&2; exit 1; }
@@ -34,18 +34,18 @@ else
 
 # ---- arguments ----
 
-# binary name
-NAME        ?= phase0
 # target device
 DEVICE      ?= fr955
-# build mode
-MODE        ?= debug
-# application channel
-CHANNEL     ?= developer
 # log tag prefix
 LOG_PREFIX  ?=
 # show commands
 V           ?= 0
+
+# ---- build configuration ----
+
+NAME    ?= phase0
+MODE    ?= debug
+CHANNEL ?= developer
 
 VALID_MODES := debug test optimized release
 ifneq ($(filter $(MODE),$(VALID_MODES)),$(MODE))
@@ -62,9 +62,6 @@ endif
 endif
 
 VALID_CHANNELS := developer beta release
-CHANNEL_DESCRIPTION.developer := Local development builds
-CHANNEL_DESCRIPTION.beta     := Beta Store listing
-CHANNEL_DESCRIPTION.release   := Public Store listing
 ifneq ($(filter $(CHANNEL),$(VALID_CHANNELS)),$(CHANNEL))
 $(error Unsupported CHANNEL='$(CHANNEL)'; choose one of: $(VALID_CHANNELS))
 endif
@@ -103,7 +100,7 @@ Q.0 := @
 Q.1 :=
 Q   := $(Q.$(V))
 
-HELP_DESCRIPTION_COLUMN := 26
+HELP_DESCRIPTION_COLUMN := 30
 
 # ---- variables ----
 
@@ -311,9 +308,11 @@ $(PRG): $(PRG_DEPS)
 		$(MONKEYC_PRIVATE_KEY) \
 		$(FLAG_MONKEYC)
 
+.PHONY: $(IQ)
 $(IQ): $(PRG_DEPS)
 	$(Q)echo " [ $(call LOG_TAG,$(@F)) ]"
 	$(Q)test "$(CHANNEL)" != developer
+	test -n "$(CONNECTIQ_DEVELOPER_KEY)" || { echo "Set CONNECTIQ_DEVELOPER_KEY to your Store signing key" >&2; exit 1; }
 	$(MONKEYC) \
 		--jungles "$(JUNGLES)" \
 		--output $@ \
@@ -370,34 +369,34 @@ $(SITE_ICON): $(ICON_STAMP) $(SITE_COPY_STAMP)
 
 # ---- aliases ----
 
-b build: $(PRG) # build developer PRG for device
+beta: # Export the beta Store package
+	$(Q)$(MAKE) NAME=$(NAME) MODE=release CHANNEL=beta $(BUILD_DIR)$(NAME)-beta.iq
+.PHONY: beta
+
+iq: # Export the public Store package
+	$(Q)$(MAKE) NAME=$(NAME) MODE=release CHANNEL=release $(BUILD_DIR)$(NAME).iq
+.PHONY: iq
+
+b build: $(PRG) # Build a development PRG for the selected device
 	$(Q)echo " [ $(call LOG_TAG,build) ]"
 .PHONY: b build
 
-bt build_test: # build developer PRG with tests
+bt build_test: # Build the Monkey C unit-test PRG
 	$(Q)echo " [ $(call LOG_TAG,build_test) ]"
 	$(Q)$(MAKE) NAME=$(NAME) DEVICE=$(DEVICE) MODE=test CHANNEL=$(CHANNEL) build
 .PHONY: bt build_test
 
-bo build_optimized: # build developer PRG in optimized mode
+bo build_optimized: # Build an optimized PRG for local use
 	$(Q)echo " [ $(call LOG_TAG,build_optimized) ]"
 	$(Q)$(MAKE) NAME=$(NAME) DEVICE=$(DEVICE) MODE=optimized CHANNEL=$(CHANNEL) build
 .PHONY: bo build_optimized
 
-br build_release: # build developer PRG in release mode
+br build_release: # Build a release-mode PRG
 	$(Q)echo " [ $(call LOG_TAG,build_release) ]"
 	$(Q)$(MAKE) NAME=$(NAME) DEVICE=$(DEVICE) MODE=release CHANNEL=$(CHANNEL) build
 .PHONY: br build_release
 
-beta: # build beta IQ package
-	$(Q)$(MAKE) NAME=$(NAME) MODE=release CHANNEL=beta $(BUILD_DIR)$(NAME)-beta.iq
-.PHONY: beta
-
-iq: # build release IQ package
-	$(Q)$(MAKE) NAME=$(NAME) MODE=release CHANNEL=release $(BUILD_DIR)$(NAME).iq
-.PHONY: iq
-
-s simulate: build # run simulator
+s simulate: build # Launch the watch face in Connect IQ Simulator
 	$(Q)echo " [ $(call LOG_TAG,simulate) ] $(MODE)"
 	cleanup() {
 		if [[ -n "$$TEST_LOG" ]]; then
@@ -447,17 +446,17 @@ s simulate: build # run simulator
 	trap - EXIT
 .PHONY: s simulate
 
-st simulate_test: # run simulator w/ tests
+st simulate_test: # Run Monkey C unit tests in the simulator
 	$(Q)echo " [ $(call LOG_TAG,simulate_test) ]"
 	$(Q)$(MAKE) NAME=$(NAME) DEVICE=$(DEVICE) MODE=test CHANNEL=$(CHANNEL) simulate
 .PHONY: st simulate_test
 
-so simulate_optimized: # run simulator width optimized build
+so simulate_optimized: # Launch the optimized watch face
 	$(Q)echo " [ $(call LOG_TAG,simulate_optimized) ]"
 	$(Q)$(MAKE) NAME=$(NAME) DEVICE=$(DEVICE) MODE=optimized CHANNEL=$(CHANNEL) simulate
 .PHONY: so simulate_optimized
 
-sr simulate_release: # run simulator with release build
+sr simulate_release: # Launch the release-mode watch face
 	$(Q)echo " [ $(call LOG_TAG,simulate_release) ]"
 	$(Q)$(MAKE) NAME=$(NAME) DEVICE=$(DEVICE) MODE=release CHANNEL=$(CHANNEL) simulate
 .PHONY: sr simulate_release
@@ -486,22 +485,40 @@ $(STORE_SCREENSHOTS): $(STORE_OUTPUT_DIR)%: $(SITE_DIR)assets/screenshots/%
 	$(Q)mkdir -p $(STORE_OUTPUT_DIR)
 	cp $< $@
 
+t test: $(VENV_STAMP) # Run static checks and host-side tests
+	$(Q)echo " [ $(call LOG_TAG,test) ]"
+	$(Q)$(VENV_PYTHON) -m isort $(PYTHON_FILES)
+	$(Q)$(VENV_PYTHON) -m black $(PYTHON_FILES)
+	$(Q)$(VENV_PYTHON) -m basedpyright $(PYTHON_FILES)
+	$(Q)$(VENV_PYTHON) -m pylint $(PYTHON_FILES)
+	$(Q)$(MAKE) .test-suites
+.PHONY: t test
+
+.test-suites: $(RESOURCES) $(VENV_STAMP) $(RELEASE_MANIFEST)
+	$(Q)echo " [ $(call LOG_TAG,test-suites) ]"
+	PYTHONPATH=. $(VENV_PYTHON) -m pytest \
+		--cov \
+		--cov-report=term-missing \
+		--cov-fail-under=100
+	node --test site/tests/*.test.mjs
+.PHONY: .test-suites
+
 $(SCREENSHOTS_STAMP): $(SCREENSHOTS_DEPS) $(STORE_ICONS) $(VENV_STAMP)
 	$(Q)echo " [ $(call LOG_TAG,screenshots) ]"
 	$(RM) "$@"
 	PYTHONPATH=. $(VENV_PYTHON) scripts/generate_screenshots \
-		--manifest $(RELEASE_MANIFEST) \
-		--build-dir $(BUILD_DIR) \
-		--output-dir $(SITE_DIR)assets/screenshots
+		--manifest "$(RELEASE_MANIFEST)" \
+		--build-dir "$(BUILD_DIR)" \
+		--output-dir "$(SITE_DIR)assets/screenshots"
 	touch "$@"
 
-x screenshots: $(SCREENSHOTS_STAMP) # generate Connect IQ Store assets and screenshots
+x screenshots: $(SCREENSHOTS_STAMP) # Capture the Store gallery scenarios in the simulator
 	$(Q)$(MAKE) $(STORE_HERO)
 .PHONY: x screenshots
 
-r resources: $(RESOURCES) # generate resources
+.resources: $(RESOURCES)
 	$(Q)echo " [ $(call LOG_TAG,resources) ]"
-.PHONY: r resources
+.PHONY: .resources
 
 $(SITE_COPY_STAMP): $(SITE_FILES) $(SITE_UI_STAMP)
 	$(Q)echo " [ $(call LOG_TAG,site-copy) ]"
@@ -517,95 +534,54 @@ $(SITE_EXPORT_STAMP): $(VENV_STAMP) $(SITE_COPY_STAMP) $(SITE_ICON) $(SITE_SETTI
 	$(Q)echo " [ $(call LOG_TAG,site) ]"
 	touch "$@"
 
-site: $(SITE_EXPORT_STAMP) # build publishable site
+site: $(SITE_EXPORT_STAMP) # Build the publishable website
 	$(Q)echo " [ $(call LOG_TAG,site) ]"
 	echo "file://$(PWD)/$(SITE_OUTPUT_DIR)index.html"
 .PHONY: s site
 
-site_update: # fetch the latest site UI and rebuild the site
+site_update: # Update the shared website UI and rebuild the site
 	$(Q)$(MAKE) SITE_UI_REFRESH=1 site
 .PHONY: site_update
 
-store: $(STORE_ICONS) $(STORE_HERO) $(STORE_SCREENSHOTS) # generate store assets
+store: $(STORE_ICONS) $(STORE_HERO) $(STORE_SCREENSHOTS) # Generate Connect IQ Store assets
 	$(Q)echo " [ $(call LOG_TAG,store) ]"
 .PHONY: store
 
-t test: $(RESOURCES) $(VENV_STAMP) $(RELEASE_MANIFEST) # run test
-	$(Q)echo " [ $(call LOG_TAG,test) ]"
-	PYTHONPATH=. $(VENV_PYTHON) -m pytest \
-		--cov \
-		--cov-report=term-missing \
-		--cov-fail-under=100
-	node --test site/tests/*.test.mjs
-.PHONY: t test
-
-l lint: $(VENV_STAMP) # run static checks
-	$(Q)echo " [ $(call LOG_TAG,lint) ]"
-	$(Q)$(VENV_PYTHON) -m isort $(PYTHON_FILES)
-	$(Q)$(VENV_PYTHON) -m black $(PYTHON_FILES)
-	$(Q)$(VENV_PYTHON) -m basedpyright $(PYTHON_FILES)
-	$(Q)$(VENV_PYTHON) -m pylint $(PYTHON_FILES)
-.PHONY: l lint
-
-smoke: $(VENV_STAMP) $(RELEASE_MANIFEST) # run smoke test
+smoke: $(VENV_STAMP) $(RELEASE_MANIFEST) # Check release builds on every supported device
 	$(Q)echo " [ $(call LOG_TAG,smoke) ]"
 	$(Q)$(VENV_PYTHON) scripts/smoke --mode release
 .PHONY: smoke
 
-smoke_test: $(VENV_STAMP) $(RELEASE_MANIFEST) # run smoke test w/ tests
+smoke_test: $(VENV_STAMP) $(RELEASE_MANIFEST) # Run Monkey C tests on every supported device
 	$(Q)echo " [ $(call LOG_TAG,smoke_test) ]"
 	$(Q)$(VENV_PYTHON) scripts/smoke --mode test
 .PHONY: smoke_test
 
-T all_tests: # run all automated release checks, stopping on failure
-	$(Q)$(MAKE) lint
-	$(Q)$(MAKE) test
-	$(Q)$(MAKE) smoke_test
-	$(Q)$(MAKE) smoke
-.PHONY: all_tests
-
 ifneq ($(MODE),release)
 d deploy:
-	$(Q)echo " [ $(call LOG_TAG,deploy) ]"
 	$(Q)$(MAKE) NAME=$(NAME) DEVICE=$(DEVICE) MODE=release CHANNEL=$(CHANNEL) deploy
 else
-d deploy: build # deploy release binary to watch
-	$(Q)i=0; while ! gio mount -l | grep -q "mtp://091e_"; do
-		set -- ⠋ ⠙ ⠸ ⢰ ⣠ ⣄ ⡆  ⠇
-		shift $$((i % 8))
-		printf "\r [ $(call LOG_TAG,deploy) ] %s" "$$1"
-		printf "\033[D"
-		i=$$((i+1))
-		sleep .1
-	done; printf "\r\033[K"
-
-	$(Q)echo " [ $(call LOG_TAG,deploy) ]"
-	GVFS="/run/user/$$(id -u)/gvfs"
-	MOUNT="$$(ls "$$GVFS" | grep 'mtp:host=' | head -n1)"
-	TARGET="$$GVFS/$$MOUNT/Internal Storage/GARMIN/Apps"
-	gio copy $(PRG) "$$TARGET/"
+d deploy: build # Deploy the release-mode PRG to a connected Garmin
+	$(Q)scripts/deploy "$(PRG)" "$(call LOG_TAG,deploy)"
 endif
 .PHONY: d deploy
 
-c clean: # remove build directory and files
+c clean: # Remove generated build outputs
 	$(Q)echo " [ $(call LOG_TAG,clean) ]"
 	$(RM) -r bin                                \
 		$(BUILD_DIR) $(SRCS_GENERATED_DIR)      \
 		$(RESOURCES) $(RESOURCES_GENERATED_DIR) \
 		$(RESOURCES_DIR)generated                \
-		$(RESOURCES_DIR)memory/low/generated    \
-		$(RESOURCES_DIR)memory/medium/generated \
-		$(RESOURCES_DIR)memory/high/generated   \
+		$(RESOURCES_DIR)memory/*/generated      \
 		$(RESOURCES_DIR)fonts/mip/generated     \
 		$(RESOURCES_DIR)fonts/amoled/generated  \
 		$(SITE_SETTINGS) $(SITE_DEVICES) $(SITE_DIR)settings-data.js $(SITE_DIR)devices-data.js \
-		$(VENV_DIR) .build-venv .dev-venv .site-venv $(SITE_UI_DIR) \
 		.mypy_cache .pytest_cache .coverage $(wildcard *.egg-info)
 .PHONY: c clean
 
 # ---- help ----
 
-h help: # print help message
+h help: # Show development targets, arguments, and devices
 	$(Q)echo " [ $(call LOG_TAG,help) ]"
 
 	N="" B="" I="" U="" C="" G="" E=""
@@ -722,47 +698,6 @@ h help: # print help message
 			printf "%s\n", reset;
 		}
 	}' $(MANIFEST_TEMPLATE)
-	printf "\n"
-	# ---- modes ----
-	printf " %bModes%b\n" "$$B" "$$N"
-	awk -v color="$$C" -v reset="$$N" -v italic="$$I" -v value_color="$$G" -v description_column=$(HELP_DESCRIPTION_COLUMN) '\
-	/^# ---- options ----$$/ { in_options = 1; next } \
-	in_options && /^# ----/ { exit } \
-	in_options && /^# / { description = substr($$0, 3); next } \
-	in_options && /^NAME_SUFFIX\.[[:alnum:]_-]+[[:space:]]*:=/ { \
-		split($$1, name_parts, "."); \
-		++n; \
-		modes[n] = name_parts[2]; \
-		descriptions[n] = description; \
-		if (length(modes[n]) > max_mode) max_mode = length(modes[n]); \
-		description = ""; \
-	} \
-	END { \
-		description_width = description_column - 6; \
-		if (max_mode > description_width) \
-			description_width = max_mode; \
-		for (i = 1; i <= n; i++) \
-			printf "     %s%-" description_width "s%s %s\n", color, modes[i], reset, descriptions[i]; \
-	}' $(MAKEFILE_LIST)
-	printf "\n"
-	# ---- channels ----
-	printf " %bChannels%b\n" "$$B" "$$N"
-	awk -v color="$$C" -v reset="$$N" -v italic="$$I" -v value_color="$$G" -v description_column=$(HELP_DESCRIPTION_COLUMN) '\
-	/^[[:space:]]*CHANNEL_DESCRIPTION\.[[:alnum:]_-]+[[:space:]]*:=/ { \
-		split($$1, name_parts, "."); \
-		++n; \
-		channels[n] = name_parts[2]; \
-		descriptions[n] = substr($$0, index($$0, ":=") + 2); \
-		sub(/^[[:space:]]*/, "", descriptions[n]); \
-		if (length(channels[n]) > max_channel) max_channel = length(channels[n]); \
-	} \
-	END { \
-		description_width = description_column - 6; \
-		if (max_channel > description_width) \
-			description_width = max_channel; \
-		for (i = 1; i <= n; i++) \
-			printf "     %s%-" description_width "s%s %s\n", color, channels[i], reset, descriptions[i]; \
-	}' $(MAKEFILE_LIST)
 	printf "\n"
 .PHONY: help
 .PHONY: help

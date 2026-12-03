@@ -127,7 +127,7 @@ def test_smoke_parser_uses_defaults() -> None:
 
     assert arguments.manifest == Path("build/manifests/release.xml")
     assert arguments.build_dir == Path("build")
-    assert arguments.simulator_duration == 10
+    assert arguments.simulator_duration == 7
     assert arguments.mode == "release"
 
 
@@ -162,9 +162,24 @@ def test_run_smoke_test_reuses_one_simulator_for_all_devices(
     second_monkeydo.poll.return_value = None
     popen.side_effect = [simulator, first_monkeydo, second_monkeydo]
 
+    next_build_started = Event()
+
+    def mark_build(command: list[str], **_kwargs: object) -> None:
+        if "DEVICE=fenix7x" in command:
+            next_build_started.set()
+
+    def watch_running_device(
+        _simulator: Simulator, _duration: float, device: str
+    ) -> None:
+        if device == "fr255":
+            assert next_build_started.wait(timeout=3)
+
+    run.side_effect = mark_build
     with (
         patch("scripts.utils.smoke.wait_for_watch_face") as wait_for_watch_face_mock,
-        patch("scripts.utils.smoke.wait_for_crash") as wait_for_crash_mock,
+        patch(
+            "scripts.utils.smoke.wait_for_crash", side_effect=watch_running_device
+        ) as wait_for_crash_mock,
     ):
         run_smoke_test(
             manifest=manifest,
@@ -524,7 +539,7 @@ def test_simulator_output_marks_errors_and_failed_tests(output: str) -> None:
     assert signals.ready is not None and signals.ready.is_set()
 
 
-def test_smoke_stops_before_next_device_on_failed_test() -> None:
+def test_smoke_does_not_launch_prefetched_device_after_failed_test() -> None:
     simulator = Simulator(MagicMock(), SmokeSignals(Event()), MagicMock())
     loader = MagicMock()
 
@@ -540,7 +555,9 @@ def test_smoke_stops_before_next_device_on_failed_test() -> None:
             return_value=["approachs50", "fr955"],
         ),
         patch("scripts.utils.smoke.start_simulator", return_value=simulator),
-        patch("scripts.utils.smoke._build") as build,
+        patch(
+            "scripts.utils.smoke._build", side_effect=lambda *args: args[-1]
+        ) as build,
         patch("scripts.utils.smoke._start_watch_face", return_value=loader) as start,
         patch("scripts.utils.smoke.wait_for_watch_face", side_effect=fail_test),
         patch("scripts.utils.smoke.stop_watch_face_loader") as stop_loader,
@@ -557,8 +574,12 @@ def test_smoke_stops_before_next_device_on_failed_test() -> None:
             mode="test",
         )
 
-    build.assert_called_once_with("make", "phase0", "approachs50", "test")
+    assert build.call_args_list == [
+        call("make", "phase0", "test", "approachs50"),
+        call("make", "phase0", "test", "fr955"),
+    ]
     start.assert_called_once()
+    assert start.call_args.args[3] == "approachs50"
     stop_loader.assert_called_once_with(loader)
     stop.assert_called_once_with(simulator)
 

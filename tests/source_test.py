@@ -18,7 +18,7 @@ from data.settings import (
     Token,
     Widgets,
 )
-from data.settings.data import MemoryHigh, MemoryLow, MemoryMedium, MetricWidths
+from data.settings.data import MemoryHigh, MemoryLow, MetricWidths
 from data.settings.data import Options as SettingOptions
 from data.settings.data import Sizes
 from data.settings.source import Datum
@@ -108,7 +108,6 @@ def test_settings_builds_data_widget_values_from_data() -> None:
         assert getattr(data_widget, name) == getattr(SettingOptions, name)
         assert getattr(data_widget, name) not in {datum.value for datum in data}
     assert MemoryLow(data, data_widget)
-    assert MemoryMedium(data, data_widget)
     assert MemoryHigh(data, data_widget)
 
 

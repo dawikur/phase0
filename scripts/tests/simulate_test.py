@@ -24,9 +24,8 @@ def test_simulate_test_summary_and_cleanup(
 ) -> None:
     # Exercise the actual recipe with fake SDK processes; never build or run CIQ.
     makefile = Path("Makefile").read_text(encoding="utf-8")
-    recipe = makefile.split("s simulate: build # run simulator\n", 1)[1].split(
-        ".PHONY: s simulate", 1
-    )[0]
+    target = makefile.split("\ns simulate: build", 1)[1]
+    recipe = target.split("\n", 1)[1].split(".PHONY: s simulate", 1)[0]
     sdk_bin = tmp_path / "bin"
     sdk_bin.mkdir()
     simulator = sdk_bin / "simulator"

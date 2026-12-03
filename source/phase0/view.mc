@@ -54,7 +54,7 @@ module Phase0 {
 
 		hidden var needs_reposition_ as Lang.Boolean = false;
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden var bitmap_ as Graphics.BufferedBitmap? = null;
 
 		// -- refresh --
@@ -511,7 +511,7 @@ module Phase0 {
 			self.renderWidgets_(_dc, self.widgets_per_sec_);
 		}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function renderNormalWidgets_(_dc as Graphics.Dc) as Void {
 			if (self.bitmap_ != null) {
 				var dc = self.bitmap_.getDc();
@@ -786,7 +786,7 @@ module Phase0 {
 			_size_y as Lang.Number
 		) as Void {}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function prepareBitmap_(
 			_size_x as Lang.Number,
 			_size_y as Lang.Number
@@ -802,7 +802,7 @@ module Phase0 {
 		(:memory_low)
 		hidden function resetBitmap_() as Void {}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function resetBitmap_() as Void {
 			self.bitmap_ = null;
 		}
@@ -810,14 +810,14 @@ module Phase0 {
 		(:memory_low)
 		hidden function clearBitmap_() as Void {}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function clearBitmap_() as Void {
 			if (self.bitmap_ != null) {
 				Render.clear(self.bitmap_.getDc(), Render.background);
 			}
 		}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function createBitmap_(
 			_size_x as Lang.Number,
 			_size_y as Lang.Number
@@ -985,7 +985,7 @@ module Phase0 {
 			}
 		}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function updateWidgets_(
 			_dc as Graphics.Dc,
 			_widgets as Bases

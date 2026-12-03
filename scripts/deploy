@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v gio >/dev/null; then
+	echo "Install GIO with MTP support to deploy to Garmin." >&2
+	exit 1
+fi
+
+label=${2:-deploy}
+frames=(⠋ ⠙ ⠸ ⢰ ⣠ ⣄ ⠆ ⠇)
+frame=0
+
+while true; do
+	if ! mounts=$(LC_ALL=C gio mount -l); then
+		echo "Could not read mounted devices from GIO." >&2
+		exit 1
+	fi
+
+	# GIO uses the Garmin USB vendor ID in the MTP host name.
+	mapfile -t garmin_mounts < <(
+		sed -nE 's/^[[:space:]]*Mount\([0-9]+\): .* -> (mtp:\/\/091e_[^[:space:]]+)$/\1/p' <<< "$mounts"
+	)
+	if (( ${#garmin_mounts[@]} )); then
+		break
+	fi
+
+	printf '\r [ %s ] %s\033[D' "$label" "${frames[frame % ${#frames[@]}]}"
+	frame=$((frame + 1))
+	sleep 0.1
+done
+
+if (( frame )); then
+	printf '\r\033[K'
+fi
+case ${#garmin_mounts[@]} in
+	1)
+		printf ' [ %s ]\n' "$label"
+		gio copy -- "$1" "${garmin_mounts[0]%/}/Internal%20Storage/GARMIN/Apps/"
+		;;
+	*)
+		echo "Multiple Garmin watches are mounted. Disconnect the others before deploying." >&2
+		exit 1
+		;;
+esac

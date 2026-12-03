@@ -8,7 +8,7 @@ import Toybox.Time;
 import Toybox.Weather;
 
 module WeatherProvider {
-	(:memory_not_low)
+	(:memory_high)
 	typedef ForecastSnapshot as
 		Lang.Dictionary<
 			Application.Storage.KeyType,
@@ -29,22 +29,22 @@ module WeatherProvider {
 
 	const STORE_CURRENT_CACHE as Lang.Boolean = true;
 	const CURRENT_CACHE_TTL_HOURS as Lang.Number = 4;
-	(:memory_not_low)
+	(:memory_high)
 	const FORECAST_CACHE_TTL_HOURS as Lang.Number = 24;
-	(:memory_not_low)
+	(:memory_high)
 	const FORECAST_SNAPSHOT_KEY as Lang.String = "weather_forecast_snapshot";
-	(:memory_not_low)
+	(:memory_high)
 	const FORECAST_SNAPSHOT_HOUR_KEY as Lang.String = "snapshot_hour";
 	const RETRY_INTERVAL_SECONDS as Lang.Number = 60;
 	const CURRENT_CACHE_REFRESH_INTERVAL_SECONDS as Lang.Number = 60 * 60;
-	(:memory_not_low)
+	(:memory_high)
 	const FORECAST_MIN_FREE_MEMORY as Lang.Number = 40 * 1024;
 
 	var fields_ as Lang.Dictionary<Lang.String, Lang.Number?> = {};
 	var current_cache_values_ as Lang.Dictionary<Lang.String, Lang.Number> = {};
 	var current_cache_refresh_seconds_ as
 		Lang.Dictionary<Lang.String, Lang.Number> = {};
-	(:memory_not_low)
+	(:memory_high)
 	var last_forecast_refresh_hour_ as Lang.Number = -1;
 	var next_refresh_seconds_ as Lang.Number = 0;
 	var last_observed_seconds_ as Lang.Number = 0;
@@ -105,7 +105,7 @@ module WeatherProvider {
 	(:memory_low)
 	function resetForecast_() as Void {}
 
-	(:memory_not_low)
+	(:memory_high)
 	function resetForecast_() as Void {
 		last_forecast_refresh_hour_ = -1;
 	}
@@ -127,7 +127,7 @@ module WeatherProvider {
 		return true;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function refreshFields_(
 		_fields as Lang.Array<Lang.String>,
 		_weather as Weather.CurrentConditions?,
@@ -204,7 +204,7 @@ module WeatherProvider {
 		return has_missing_current_fields;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function refreshForecast_(
 		_fields as Lang.Array<Lang.String>,
 		_now_hour as Lang.Number
@@ -266,7 +266,7 @@ module WeatherProvider {
 		return true;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function refreshForecastFallback_(
 		_fields as Lang.Array<Lang.String>,
 		_now_hour as Lang.Number
@@ -360,7 +360,7 @@ module WeatherProvider {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function newForecastSnapshot_(
 		_now_hour as Lang.Number
 	) as ForecastSnapshot {
@@ -369,7 +369,7 @@ module WeatherProvider {
 		return snapshot;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function storeForecastSnapshotValue_(
 		_snapshot as ForecastSnapshot,
 		_key as Lang.String,
@@ -384,12 +384,12 @@ module WeatherProvider {
 		}
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function storeForecastSnapshot_(_snapshot as ForecastSnapshot) as Void {
 		Application.Storage.setValue(FORECAST_SNAPSHOT_KEY, _snapshot);
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function nextForecastValue_(
 		_snapshot as ForecastSnapshot,
 		_key as Lang.String,
@@ -412,7 +412,7 @@ module WeatherProvider {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function hasValidForecast_() as Lang.Boolean {
 		var snapshot = loadForecastSnapshot_();
 		if (snapshot == null) {
@@ -424,7 +424,7 @@ module WeatherProvider {
 		return isValidForecastSnapshot_(snapshot as ForecastSnapshot, now_hour);
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function isValidForecastSnapshot_(
 		_snapshot as ForecastSnapshot,
 		_now_hour as Lang.Number
@@ -496,7 +496,7 @@ module WeatherProvider {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function forecastKey_(
 		_key as Lang.String,
 		_hour as Lang.Number
@@ -504,7 +504,7 @@ module WeatherProvider {
 		return "forecast_" + _key + "_" + _hour.format("%d");
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function forecastHour_(
 		_forecast as Weather.HourlyForecast
 	) as Lang.Number? {
@@ -517,12 +517,12 @@ module WeatherProvider {
 		return (forecast_seconds - (forecast_seconds % 3600)) / 3600;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function clearForecast_() as Void {
 		Application.Storage.deleteValue(FORECAST_SNAPSHOT_KEY);
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function loadForecastSnapshot_() as ForecastSnapshot? {
 		var stored_snapshot = Application.Storage.getValue(
 			FORECAST_SNAPSHOT_KEY
@@ -543,7 +543,7 @@ module WeatherProvider {
 		}
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function snapshotValue_(
 		_snapshot as ForecastSnapshot,
 		_key as Lang.String
@@ -565,7 +565,7 @@ module WeatherProvider {
 		(:memory_low)
 		function clearForecastTestCache_() as Void {}
 
-		(:memory_not_low)
+		(:memory_high)
 		function clearForecastTestCache_() as Void {
 			WeatherProvider.clearForecast_();
 		}
@@ -707,7 +707,7 @@ module WeatherProvider {
 		return true;
 	}
 
-	(:memory_not_low,:test)
+	(:memory_high,:test)
 	function WeatherProviderForecastCacheTest(
 		_logger as Test.Logger
 	) as Lang.Boolean {
@@ -760,7 +760,7 @@ module WeatherProvider {
 		return true;
 	}
 
-	(:memory_not_low,:test)
+	(:memory_high,:test)
 	function WeatherProviderForecastCleanupTest(
 		_logger as Test.Logger
 	) as Lang.Boolean {

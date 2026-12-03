@@ -188,7 +188,7 @@ def test_site_settings_preserves_metric_width_options_and_regions() -> None:
 
 
 def test_metric_width_defaults_are_auto_in_every_memory_profile() -> None:
-    for memory in ("low", "medium", "high"):
+    for memory in ("low", "high"):
         settings = ET.parse(
             Path(f"resources/memory/{memory}/generated/settings.xml")
         ).getroot()
@@ -226,7 +226,7 @@ def test_metric_width_defaults_are_auto_in_every_memory_profile() -> None:
 
 
 def test_local_colors_can_inherit_from_global_in_every_memory_profile() -> None:
-    for memory in ("low", "medium", "high"):
+    for memory in ("low", "high"):
         settings = ET.parse(
             Path(f"resources/memory/{memory}/generated/settings.xml")
         ).getroot()

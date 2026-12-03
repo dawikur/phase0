@@ -39,8 +39,8 @@ def parse_arguments(arguments: Sequence[str] | None = None) -> argparse.Namespac
     parser.add_argument(
         "--simulator-duration",
         type=float,
-        default=10,
-        help="Seconds to run each simulator (default: 10)",
+        default=7,
+        help="Seconds to run each simulator (default: %(default)s)",
     )
     return parser.parse_args(arguments)
 

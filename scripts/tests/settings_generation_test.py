@@ -331,7 +331,7 @@ def test_settings_export_produces_consumable_resources_and_source_artifacts(
 
     monkeypatch.setattr("scripts.utils.args_parse.parse_folders", lambda: folders)
     monkeypatch.setattr("data.settings.Widgets", lambda _data: ExportWidgets)
-    for profile in ("Low", "Medium", "High"):
+    for profile in ("Low", "High"):
         monkeypatch.setattr(f"data.settings.data.Memory{profile}", settings_for_export)
     if overrides is not None:
         monkeypatch.setenv("PHASE0_STORE_SCREENSHOT_OVERRIDES", json.dumps(overrides))
@@ -349,6 +349,7 @@ def test_settings_export_produces_consumable_resources_and_source_artifacts(
             runpy.run_path("scripts/generate_resources_settings", run_name="__main__")
         assert not folders.resources("memory/high/generated", "settings.xml").exists()
         return
+    folders.source("generated", "properties_memory_medium.mc").write_text("stale")
     runpy.run_path("scripts/generate_resources_settings", run_name="__main__")
 
     # These are public build artifacts. Runtime behaviour of the Monkey C
@@ -358,11 +359,10 @@ def test_settings_export_produces_consumable_resources_and_source_artifacts(
         "data.mc",
         "widgets.mc",
         "properties_memory_low.mc",
-        "properties_memory_medium.mc",
         "properties_memory_high.mc",
     }
     assert all(path.stat().st_size for path in artifacts.iterdir())
-    for profile in ("low", "medium", "high"):
+    for profile in ("low", "high"):
         output = folders.resources(f"memory/{profile}/generated")
         properties = ET.parse(output / "properties.xml").getroot()
         assert {item.get("id"): item.text for item in properties} == {

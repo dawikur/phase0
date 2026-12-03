@@ -27,7 +27,6 @@ if __name__ == "__main__":
 
     settings_by_memory = [
         (Settings.MemoryLow(data, widgets), "low"),
-        (Settings.MemoryMedium(data, widgets), "medium"),
         (Settings.MemoryHigh(data, widgets), "high"),
     ]
     overrides_json = os.environ.get("PHASE0_STORE_SCREENSHOT_OVERRIDES")
@@ -50,8 +49,14 @@ if __name__ == "__main__":
             "Unknown screenshot setting properties: " + ", ".join(sorted(unknown))
         )
 
+    generated_source = folders.source("generated")
+    profiles = {profile for _, profile in settings_by_memory}
+    for path in generated_source.glob("properties_memory_*.mc"):
+        if path.stem.removeprefix("properties_memory_") not in profiles:
+            path.unlink()
+
     for settings, annotation in settings_by_memory:
-        folders.source("generated", f"properties_memory_{annotation}.mc").write_text(
+        (generated_source / f"properties_memory_{annotation}.mc").write_text(
             render_properties_mc(settings, widgets, f"memory_{annotation}")
         )
         folders.resources(

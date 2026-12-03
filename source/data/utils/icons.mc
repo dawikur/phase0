@@ -8,7 +8,7 @@ module Data {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function temperatureIcon(_temperature_c as Lang.Number?) as Lang.String? {
 		if (_temperature_c == null) {
 			return Fonts.ICON_NONE;
@@ -39,7 +39,7 @@ module Data {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function humidityIcon(_humidity as Lang.Number?) as Lang.String? {
 		if (_humidity == null) {
 			return Fonts.ICON_NONE;
@@ -64,7 +64,7 @@ module Data {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function moveBarIcon(_level as Lang.Number?) as Lang.String? {
 		if (_level == null) {
 			return Fonts.ICON_NONE;
@@ -91,7 +91,7 @@ module Data {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function batteryIcon(_percentage as Lang.Number?) as Lang.String? {
 		if (_percentage == null) {
 			return Fonts.ICON_NONE;
@@ -116,7 +116,7 @@ module Data {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function solarIntensityIcon(_intensity as Lang.Number?) as Lang.String? {
 		if (_intensity == null or _intensity < 0) {
 			return Fonts.ICON_NONE;
@@ -141,7 +141,7 @@ module Data {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function rainIcon(_chance as Lang.Number?) as Lang.String? {
 		if (_chance == null) {
 			return Fonts.ICON_NONE;
@@ -161,7 +161,7 @@ module Data {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function uvIcon(_index as Lang.Number?) as Lang.String? {
 		if (_index == null) {
 			return Fonts.ICON_NONE;
@@ -188,7 +188,7 @@ module Data {
 		return null;
 	}
 
-	(:memory_not_low)
+	(:memory_high)
 	function windIcon(
 		_bearing as Lang.Number?,
 		_speed as Lang.Number?

@@ -291,13 +291,6 @@ def test_icon_memory_profiles_share_character_ids_and_omit_conditions(
             assert actual.size == ((462, 18) if profile == "mip" else (693, 27))
             assert full.size == ((1242, 22) if profile == "mip" else (1863, 33))
             assert actual.width * actual.height < full.width * full.height
-        for filename in ("icons.fnt", "icons.png", "fonts.xml"):
-            assert (
-                folders.resources(
-                    f"memory/medium/generated/fonts/{profile}", filename
-                ).read_bytes()
-                == (high / filename).read_bytes()
-            )
         assert [
             item.attrib["id"] for item in ET.parse(low / "fonts.xml").getroot()
         ] == ["ICONS"]

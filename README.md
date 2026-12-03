@@ -12,24 +12,28 @@ for Python targets. Release builds also need `CONNECTIQ_DEVELOPER_KEY` and the
 pinned Node dependencies (`npm ci`).
 
 ```sh
-make help            # list targets, arguments, devices, and modes
-make test            # Python and website tests
+make help            # list targets, arguments, and devices
+make test            # static checks, Python tests, and website tests
 make build           # developer PRG for fr955 (the default device)
 make sdk era         # open the graphical ERA Viewer from the active SDK
 ```
 
 Use `DEVICE=<id>` to build for another device in `manifest.xml.tmpl`. Build
-outputs go to `build/`. `make lint` runs the Python checks and may reformat
-files, so review the diff afterward. `make smoke_test` and `make smoke` build
+outputs go to `build/`. `make clean` removes generated outputs and keeps the
+installed tools. `make test` runs static checks and tests. The formatters may
+update files, so review the diff afterward. `make smoke_test` and `make smoke` build
 and run every supported device in the Connect IQ simulator. Both stop at the
 first application error or failed test, clean up the simulator processes, and
-exit with an error.
+exit with an error. The next device builds while the current device is running.
 `make simulate_test` (`make st`) finishes after the test summary and stops its
 simulator. It requires an explicit passing summary with no failures or errors;
 this also handles SDK 9.2.0 returning exit code 1 because its summary parser
 expects a space that the simulator no longer prints.
-`make all_tests` runs `lint`, `test`, `smoke_test`, and `smoke` in that order,
-stopping at the first failure, including when invoked with `-j`.
+`make screenshots` captures the Store gallery scenarios in normal and AoD
+modes and saves the PNGs to `site/assets/screenshots/`. The next build runs
+while the simulator captures the current variant. Use
+`scripts/generate_screenshots --default-layout` with `--manifest` and
+`--output-dir` to capture the default active layout on each supported device.
 
 ## Ubuntu 22.04 development box
 
@@ -65,9 +69,8 @@ shared site UI before rebuilding.
 
 ## Build channels
 
-`make build` creates a device-specific developer PRG. To test a Store identity
-on a watch, select its channel, for example `make build CHANNEL=beta`. To
-create uploadable, release-mode IQ packages, run `make beta` or
+`make build` creates a device-specific developer PRG. To create uploadable,
+release-mode IQ packages, run `make beta` or
 `make iq` (`build/phase0.iq` for the public release). Run `npm ci` before these
 release builds. The wrapper uses optimizer 1.2.7 to optimize Monkey C source
 before compilation and calls `optimizeProgram()` afterward for binary

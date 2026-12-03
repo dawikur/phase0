@@ -30,9 +30,10 @@ performance for abstraction.
   over the full bar (right center pixel for even widths).
 - Memory/display/touch are independent compile-time profiles; annotations use
   underscores. Buffers, explicit style and all forecast state require
-  `memory_not_low`. Low uses direct rendering, Auto style and cached current weather
-  with retries/clock rollback. Preserve allocation guards/fallback; recheck forecast
-  eligibility after layout allocation each refresh.
+  `memory_high`. Keep 96 KiB in low and map 112/128 KiB to high. Low uses direct
+  rendering, Auto style and cached current weather with retries/clock rollback.
+  Preserve allocation guards/fallback; recheck forecast eligibility after layout
+  allocation each refresh.
 - Select one memory-independent `ScreenType` font profile and one memory/display
   `ICONS` font with explicit settings/properties XML; no recursive variants/scaling.
   Preserve IDs, compile-time spacing and `STYLE_1`–`STYLE_4` mapping. AMOLED grid/

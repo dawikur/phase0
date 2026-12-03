@@ -4,7 +4,7 @@
 
 from pathlib import Path
 from threading import Event
-from unittest.mock import MagicMock, call
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -16,8 +16,9 @@ from scripts.utils.store_screenshots import (
 )
 
 
+@pytest.mark.parametrize("night_modes", ((False,), (False, True)))
 def test_generate_screenshots_runs_selected_scenarios(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, night_modes: tuple[bool, ...]
 ) -> None:
     import scripts.utils.store_screenshots as screenshots
 
@@ -36,14 +37,44 @@ def test_generate_screenshots_runs_selected_scenarios(
     monkeypatch.setattr(screenshots, "close_simulator_windows", lambda _owned: None)
     stop_simulator = MagicMock()
     monkeypatch.setattr(screenshots, "stop_simulator", stop_simulator)
-    run = MagicMock(
-        side_effect=lambda scenario, **kwargs: kwargs["output_dir"]
-        / (
-            f"{scenario.name}-aod.png"
-            if kwargs["night_mode"]
-            else f"{scenario.name}.png"
+
+    build_dir = tmp_path / "build"
+    build_dir.mkdir()
+    next_build_finished = Event()
+
+    def build_scenario(
+        scenario: Scenario, *, night_mode: bool, **_kwargs: object
+    ) -> Path:
+        artifact = build_dir / f"phase0-{scenario.device}_release.prg"
+        artifact.write_bytes(bytes((night_mode,)))
+        debug = artifact.with_name(artifact.name + ".debug.xml")
+        if night_mode:
+            debug.unlink(missing_ok=True)
+        else:
+            debug.write_text("debug", encoding="utf-8")
+        settings = build_dir / f"phase0-{scenario.device}_release-settings.json"
+        settings.write_text(str(night_mode), encoding="utf-8")
+        if night_mode:
+            next_build_finished.set()
+        return settings
+
+    def capture(scenario: Scenario, **kwargs: object) -> Path:
+        settings = Path(str(kwargs["settings"]))
+        night_mode = bool(kwargs["night_mode"])
+        if not night_mode and True in night_modes:
+            assert next_build_finished.wait(timeout=3)
+        assert settings.read_text(encoding="utf-8") == str(night_mode)
+        program = settings.with_name(
+            settings.name.removesuffix("-settings.json") + ".prg"
         )
-    )
+        assert program.read_bytes() == bytes((night_mode,))
+        assert program.with_name(program.name + ".debug.xml").exists() is not night_mode
+        folder = Path(str(kwargs["output_dir"]))
+        filename = f"{scenario.name}-aod.png" if night_mode else f"{scenario.name}.png"
+        return folder / filename
+
+    monkeypatch.setattr(screenshots, "_build_scenario", build_scenario)
+    run = MagicMock(side_effect=capture)
     monkeypatch.setattr(screenshots, "run_scenario", run)
 
     outputs = generate_screenshots(
@@ -51,15 +82,16 @@ def test_generate_screenshots_runs_selected_scenarios(
         manifest=tmp_path / "manifest.xml",
         make="make",
         name="phase0",
-        build_dir=tmp_path / "build",
+        build_dir=build_dir,
         sdk_dir=None,
         output_dir=tmp_path / "store",
         selected_names=["second"],
+        night_modes=night_modes,
     )
 
     assert outputs == [
-        tmp_path / "store" / "second.png",
-        tmp_path / "store" / "second-aod.png",
+        tmp_path / "store" / ("second-aod.png" if night_mode else "second.png")
+        for night_mode in night_modes
     ]
     start_simulator.assert_called_once_with(
         tmp_path / "sdk" / "bin" / "connectiq",
@@ -67,30 +99,16 @@ def test_generate_screenshots_runs_selected_scenarios(
         cwd=screenshots.REPO_DIR,
     )
     stop_simulator.assert_called_once_with(simulator)
-    assert run.call_args_list == [
-        call(
-            scenarios[1],
-            make="make",
-            name="phase0",
-            build_dir=tmp_path / "build",
-            sdk_dir=tmp_path / "sdk",
-            output_dir=tmp_path / "store",
-            simulator=simulator,
-            window_session=WindowSession("0x2", {"0x2"}),
-            night_mode=False,
-        ),
-        call(
-            scenarios[1],
-            make="make",
-            name="phase0",
-            build_dir=tmp_path / "build",
-            sdk_dir=tmp_path / "sdk",
-            output_dir=tmp_path / "store",
-            simulator=simulator,
-            window_session=WindowSession("0x2", {"0x2"}),
-            night_mode=True,
-        ),
-    ]
+    assert [record.args[0] for record in run.call_args_list] == [scenarios[1]] * len(
+        night_modes
+    )
+    assert [record.kwargs["night_mode"] for record in run.call_args_list] == list(
+        night_modes
+    )
+    assert all(
+        record.kwargs["window_session"] == WindowSession("0x2", {"0x2"})
+        for record in run.call_args_list
+    )
 
 
 def test_generate_screenshots_returns_when_no_scenarios_selected(

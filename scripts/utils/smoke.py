@@ -1,9 +1,11 @@
 # Copyright (c) 2026 Dawid Kurek <hello@dawikur.dev>
 
 import subprocess
+from functools import partial
 from pathlib import Path
 from threading import Event
 
+from scripts.utils.build_pipeline import prefetched_builds
 from scripts.utils.manifest import supported_connect_iq_ids as supported_devices
 from scripts.utils.simulator_process import (
     Simulator,
@@ -37,36 +39,39 @@ def run_smoke_test(
     sdk_bin = sdk_dir / "bin"
     simulator: Simulator | None = None
 
+    build = partial(_build, make, name, mode)
     try:
-        simulator = start_simulator(sdk_bin / "connectiq")
-        for device in supported_devices(manifest):
-            print(f"\n {ANSI_REVERSE}[ {device} ]{ANSI_RESET} ", flush=True)
-            _build(make, name, device, mode)
-            simulator.signals.ready = Event()
-            monkeydo = _start_watch_face(
-                sdk_bin / "monkeydo",
-                build_dir,
-                name,
-                device,
-                mode,
-                simulator.signals,
-            )
-            try:
-                wait_for_watch_face(simulator, device)
-                wait_for_crash(simulator, simulator_duration, device)
-            finally:
-                stop_watch_face_loader(monkeydo)
-            check_simulator(simulator, device)
+        with prefetched_builds(supported_devices(manifest), build) as ready:
+            for device in ready:
+                if simulator is None:
+                    simulator = start_simulator(sdk_bin / "connectiq")
+                print(f"\n {ANSI_REVERSE}[ {device} ]{ANSI_RESET} ", flush=True)
+                simulator.signals.ready = Event()
+                monkeydo = _start_watch_face(
+                    sdk_bin / "monkeydo",
+                    build_dir,
+                    name,
+                    device,
+                    mode,
+                    simulator.signals,
+                )
+                try:
+                    wait_for_watch_face(simulator, device)
+                    wait_for_crash(simulator, simulator_duration, device)
+                finally:
+                    stop_watch_face_loader(monkeydo)
+                check_simulator(simulator, device)
     finally:
         if simulator is not None:
             stop_simulator(simulator)
 
 
-def _build(make: str, name: str, device: str, mode: str) -> None:
+def _build(make: str, name: str, mode: str, device: str) -> str:
     subprocess.run(
         [make, f"build_{mode}", f"NAME={name}", f"DEVICE={device}", "CHANNEL=release"],
         check=True,
     )
+    return device
 
 
 def _start_watch_face(

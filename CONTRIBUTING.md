@@ -26,11 +26,10 @@ or logs when useful, removing personal information first.
 Run:
 
 ```sh
-make lint
 make test
 ```
 
-`make lint` may reformat files; review the resulting diff. Tests require 100%
+`make test` may reformat files; review the resulting diff. Tests require 100%
 functional/mock coverage. Add meaningful tests for behavior changes and edge
 cases; keep the coverage threshold intact.
 

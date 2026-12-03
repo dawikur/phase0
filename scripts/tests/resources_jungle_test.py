@@ -15,7 +15,7 @@ from scripts.utils.resources_jungle import (
 
 def test_memory_class_for_limit_uses_supported_limits() -> None:
     assert memory_class_for_limit(98304) == "low"
-    assert memory_class_for_limit(114688) == "medium"
+    assert memory_class_for_limit(114688) == "high"
     assert memory_class_for_limit(131072) == "high"
 
 
@@ -47,11 +47,11 @@ def test_resources_are_selected_only_for_supported_devices() -> None:
         selected = {path for path in paths if path.endswith("/settings.xml")}
         assert selected == {f"../resources/memory/{memory}/generated/settings.xml"}
         excluded = set(settings[f"{device.connect_iq_id}.excludeAnnotations"])
-        assert f"memory_{memory}" not in excluded
-        assert f"memory_not_{memory}" in excluded
-        assert {
-            f"memory_{other}" for other in ("low", "medium", "high") if other != memory
-        } <= excluded
+        other = "high" if memory == "low" else "low"
+        memory_annotations = {
+            annotation for annotation in excluded if annotation.startswith("memory_")
+        }
+        assert memory_annotations == {f"memory_{other}"}
 
 
 def test_render_resources_jungle_rejects_unknown_supported_device(

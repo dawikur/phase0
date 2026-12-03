@@ -13,7 +13,8 @@ if __package__ is None or __package__ == "":
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from data.screenshots import SCENARIOS
-from scripts.utils.store_screenshots import REPO_DIR, generate_screenshots
+from scripts.utils.manifest import supported_connect_iq_ids
+from scripts.utils.store_screenshots import REPO_DIR, Scenario, generate_screenshots
 
 
 def parse_arguments(arguments: Sequence[str] | None = None) -> argparse.Namespace:
@@ -32,7 +33,13 @@ def parse_arguments(arguments: Sequence[str] | None = None) -> argparse.Namespac
         type=Path,
         default=REPO_DIR / "site" / "assets" / "screenshots",
     )
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--default-layout",
+        action="store_true",
+        help="capture the default active layout on each supported device",
+    )
+    selection.add_argument(
         "--scenario",
         action="append",
         dest="scenarios",
@@ -43,9 +50,20 @@ def parse_arguments(arguments: Sequence[str] | None = None) -> argparse.Namespac
 
 def main(arguments: Sequence[str] | None = None) -> int:
     args = parse_arguments(arguments)
+    scenarios = SCENARIOS
+    night_modes = (False, True)
     try:
+        if args.default_layout:
+            devices = supported_connect_iq_ids(args.manifest)
+            scenarios = tuple(
+                Scenario(
+                    "default" if len(devices) == 1 else f"default-{device}", device, {}
+                )
+                for device in devices
+            )
+            night_modes = (False,)
         outputs = generate_screenshots(
-            SCENARIOS,
+            scenarios,
             manifest=args.manifest,
             make=args.make,
             name=args.name,
@@ -53,6 +71,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
             sdk_dir=args.sdk_dir,
             output_dir=args.output_dir,
             selected_names=args.scenarios,
+            night_modes=night_modes,
         )
     except KeyboardInterrupt:
         print("Store screenshot generation interrupted.", file=sys.stderr)

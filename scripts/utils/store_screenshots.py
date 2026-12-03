@@ -9,13 +9,16 @@ import sys
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Event
 from typing import Iterator, Literal, Mapping, Sequence
 from uuid import uuid4
 
 from PIL import Image
 
+from scripts.utils.build_pipeline import prefetched_builds
 from scripts.utils.manifest import supported_connect_iq_ids as supported_devices
 from scripts.utils.simulator_process import (
     Simulator,
@@ -483,32 +486,49 @@ def _start_watch_face(
     return WatchFaceLoader(process, output_thread)
 
 
-# pylint: disable=too-many-arguments
-def run_scenario(
-    scenario: Scenario,
+def prepare_scenario(
+    job: tuple[Scenario, bool],
     *,
     make: str,
     name: str,
     build_dir: Path,
+    staging: Path,
+) -> tuple[Scenario, bool, Path]:
+    """Freeze a scenario's artifacts before building another variant."""
+    scenario, night_mode = job
+    print_name = "AoD" if night_mode else "normal"
+    _print_status(
+        f"Building {print_name} screenshot for '{scenario.name}' on {scenario.device}..."
+    )
+    settings = _build_scenario(
+        scenario, make=make, name=name, build_dir=build_dir, night_mode=night_mode
+    )
+    variant = staging / f"{scenario.name}-{print_name}"
+    variant.mkdir()
+    program = build_dir / f"{name}-{scenario.device}_release.prg"
+    shutil.copy2(program, variant / program.name)
+    debug = program.with_name(program.name + ".debug.xml")
+    if debug.is_file():
+        shutil.copy2(debug, variant / debug.name)
+    copied_settings = variant / settings.name
+    shutil.copy2(settings, copied_settings)
+    return scenario, night_mode, copied_settings
+
+
+# pylint: disable=too-many-arguments
+def run_scenario(
+    scenario: Scenario,
+    *,
+    settings: Path,
     sdk_dir: Path,
     output_dir: Path,
     simulator: Simulator,
     window_session: WindowSession,
-    night_mode: bool = False,
+    night_mode: bool,
 ) -> Path:
-    view_name = "AoD" if night_mode else "normal"
     output_name = f"{scenario.name}-aod.png" if night_mode else f"{scenario.name}.png"
-    _print_status(
-        f"Building {view_name} screenshot for '{scenario.name}' on {scenario.device}..."
-    )
-    settings = _build_scenario(
-        scenario,
-        make=make,
-        name=name,
-        build_dir=build_dir,
-        night_mode=night_mode,
-    )
-    program = build_dir / f"{name}-{scenario.device}_release.prg"
+    program = settings.with_name(settings.name.removesuffix("-settings.json") + ".prg")
+
     loader = None
     try:
         simulator.signals.ready = Event()
@@ -550,6 +570,7 @@ def generate_screenshots(
     sdk_dir: Path | None,
     output_dir: Path,
     selected_names: Sequence[str] | None = None,
+    night_modes: Sequence[bool] = (False, True),
 ) -> list[Path]:
     selected = validate_scenarios(
         scenarios, supported_devices(manifest), selected_names
@@ -574,23 +595,35 @@ def generate_screenshots(
         )
         window_session.owned_ids.add(window_session.simulator_id)
         try:
-            outputs = []
-            for scenario in selected:
-                for night_mode in (False, True):
-                    outputs.append(
-                        run_scenario(
-                            scenario,
-                            make=make,
-                            name=name,
-                            build_dir=build_dir,
-                            sdk_dir=sdk_dir,
-                            output_dir=output_dir,
-                            simulator=simulator,
-                            window_session=window_session,
-                            night_mode=night_mode,
-                        )
+            with (
+                TemporaryDirectory(prefix="phase0-capture-") as directory,
+                prefetched_builds(
+                    (
+                        (scenario, night_mode)
+                        for scenario in selected
+                        for night_mode in night_modes
+                    ),
+                    partial(
+                        prepare_scenario,
+                        make=make,
+                        name=name,
+                        build_dir=build_dir,
+                        staging=Path(directory),
+                    ),
+                ) as ready,
+            ):
+                return [
+                    run_scenario(
+                        scenario,
+                        settings=settings,
+                        sdk_dir=sdk_dir,
+                        output_dir=output_dir,
+                        simulator=simulator,
+                        window_session=window_session,
+                        night_mode=night_mode,
                     )
-            return outputs
+                    for scenario, night_mode, settings in ready
+                ]
         finally:
             try:
                 close_simulator_windows(window_session.owned_ids)

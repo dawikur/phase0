@@ -4,7 +4,7 @@ import Toybox.Lang;
 import Toybox.Test;
 
 module Data {
-	(:test,:memory_not_low)
+	(:test,:memory_high)
 	function TemperatureIconThresholdTest(
 		_logger as Test.Logger
 	) as Lang.Boolean {
@@ -51,7 +51,7 @@ module Data {
 		return true;
 	}
 
-	(:test,:memory_not_low)
+	(:test,:memory_high)
 	function HumidityIconThresholdTest(_logger as Test.Logger) as Lang.Boolean {
 		var icon;
 		icon = humidityIcon(null);
@@ -90,7 +90,7 @@ module Data {
 		return true;
 	}
 
-	(:test,:memory_not_low)
+	(:test,:memory_high)
 	function MoveBarIconLevelTest(_logger as Test.Logger) as Lang.Boolean {
 		var icon;
 		icon = moveBarIcon(null);
@@ -123,7 +123,7 @@ module Data {
 		return true;
 	}
 
-	(:test,:memory_not_low)
+	(:test,:memory_high)
 	function BatteryIconThresholdTest(_logger as Test.Logger) as Lang.Boolean {
 		var icon;
 		icon = batteryIcon(null);
@@ -162,7 +162,7 @@ module Data {
 		return true;
 	}
 
-	(:test,:memory_not_low)
+	(:test,:memory_high)
 	function SolarIntensityIconThresholdTest(
 		_logger as Test.Logger
 	) as Lang.Boolean {
@@ -246,7 +246,7 @@ module Data {
 		return true;
 	}
 
-	(:test,:memory_not_low)
+	(:test,:memory_high)
 	function WeatherIconThresholdTest(_logger as Test.Logger) as Lang.Boolean {
 		var icon;
 		icon = rainIcon(null);

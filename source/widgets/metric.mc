@@ -18,7 +18,7 @@ module Widgets {
 		hidden var show_gauge_ as Lang.Boolean = false;
 		hidden var show_icon_ as Lang.Boolean = false;
 		hidden var show_label_ as Lang.Boolean = true;
-		(:memory_not_low)
+		(:memory_high)
 		hidden var style_ as Lang.Number = Properties.NONE;
 		hidden var value_ as Lang.Number? = null;
 		hidden var value_bg_ as Lang.String = "";
@@ -52,7 +52,7 @@ module Widgets {
 		(:memory_low)
 		hidden function setStyle_(_style as Lang.Number) as Void {}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function setStyle_(_style as Lang.Number) as Void {
 			self.style_ = _style;
 		}
@@ -62,7 +62,7 @@ module Widgets {
 			return self.impl_.icon != null;
 		}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function showIcon_() as Lang.Boolean {
 			return (
 				self.impl_.icon != null and
@@ -76,7 +76,7 @@ module Widgets {
 			return !_show_icon and self.impl_.value_max != null;
 		}
 
-		(:memory_not_low)
+		(:memory_high)
 		hidden function showGauge_(_show_icon as Lang.Boolean) as Lang.Boolean {
 			return (
 				!_show_icon and
@@ -99,7 +99,7 @@ module Widgets {
 			return metric.testAutomaticStyle_();
 		}
 
-		(:memory_not_low,:test)
+		(:memory_high,:test)
 		static function MetricExplicitStyleTest(
 			_logger as Test.Logger
 		) as Lang.Boolean {
@@ -423,7 +423,7 @@ module Widgets {
 			return true;
 		}
 
-		(:memory_not_low)
+		(:memory_high)
 		function testExplicitStyle_() as Lang.Boolean {
 			Test.assert(!self.showIcon_());
 			Test.assert(!self.showGauge_(self.showIcon_()));
